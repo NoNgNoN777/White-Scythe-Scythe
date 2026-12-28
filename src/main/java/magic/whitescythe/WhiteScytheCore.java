@@ -3,6 +3,7 @@ package magic.whitescythe;
 import com.mojang.serialization.Codec;
 import magic.whitescythe.client.CrystalPillarRenderer;
 import magic.whitescythe.client.JudgmentCubeRenderer;
+import magic.whitescythe.combat.ScytheCooldowns;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.entity.CrystalPillarEntity;
 import magic.whitescythe.entity.JudgmentCubeEntity;
@@ -27,12 +28,14 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 @Mod(WhiteScytheCore.MOD_ID)
 public final class WhiteScytheCore {
@@ -45,6 +48,19 @@ public final class WhiteScytheCore {
             DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
+
+    // Skill cooldowns live on the player and are sent to that player only
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<ScytheCooldowns>> COOLDOWNS =
+            ATTACHMENTS.register("cooldowns", () -> AttachmentType.builder(() -> ScytheCooldowns.NONE)
+                    .serialize(ScytheCooldowns.CODEC)
+                    .sync((holder, to) -> holder == to, ScytheCooldowns.STREAM_CODEC)
+                    .build());
+
+    // Tick of the player's last successful parry, used to stop the knockback of that same hit
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_PARRY_TICK =
+            ATTACHMENTS.register("last_parry_tick", () -> AttachmentType.builder(() -> -1L).build());
 
     // Data components synced to client for GeckoLib cube visibility + HUD overlay
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COMBO_HITS =
@@ -63,6 +79,8 @@ public final class WhiteScytheCore {
             DATA_COMPONENTS.registerComponentType("reform_at_tick", builder ->
                     builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
+    // Unused since 1.1.1 (see COOLDOWNS). They stay registered because a scythe saved by 1.1.0 carries them,
+    // and an item with an unknown component is lost when the world loads.
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SLASH_COOLDOWN_UNTIL =
             DATA_COMPONENTS.registerComponentType("slash_cooldown_until", builder ->
                     builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
@@ -132,6 +150,7 @@ public final class WhiteScytheCore {
 
     public WhiteScytheCore(IEventBus modEventBus, ModContainer modContainer) {
         DATA_COMPONENTS.register(modEventBus);
+        ATTACHMENTS.register(modEventBus);
         ITEMS.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);

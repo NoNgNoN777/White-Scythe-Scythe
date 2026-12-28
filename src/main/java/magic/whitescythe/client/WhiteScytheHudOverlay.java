@@ -1,6 +1,7 @@
 package magic.whitescythe.client;
 
 import magic.whitescythe.WhiteScytheCore;
+import magic.whitescythe.combat.ScytheCooldowns;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * Minimalist HUD above the hotbar rendered only while holding any White Scythe.
  * Displays:
  *  - Crystal indicators (◆ ready / ◇ spent) + combo count (e.g. 9/15)
- *  - Live cooldown / ready status for Parry [R], Crescent Slash [RMB], and Air-Forged Judgment / Recall Burst [S+RMB]
+ *  - Live cooldown / ready status for Parry [V], Crescent Slash [RMB], and Air-Forged Judgment / Recall Burst [S+RMB]
  */
 public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
     public static final WhiteScytheHudOverlay INSTANCE = new WhiteScytheHudOverlay();
@@ -27,7 +28,7 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
     public void render(GuiGraphics gui, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.level == null) {
+        if (player == null || player.isSpectator() || mc.options.hideGui || mc.level == null) {
             return;
         }
 
@@ -43,6 +44,7 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
         ScytheTier tier = scythe.getScytheTier();
         Font font = mc.font;
         long now = mc.level.getGameTime();
+        ScytheCooldowns cooldowns = ScytheCooldowns.of(player);
 
         int spent = stack.getOrDefault(WhiteScytheCore.SPENT_CUBES.get(), 0);
         int combo = stack.getOrDefault(WhiteScytheCore.COMBO_HITS.get(), 0);
@@ -63,8 +65,8 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
 
         // Row 2: Compact skill status line
         String parryKey = WhiteScytheClientEvents.PARRY_KEY.getTranslatedKeyMessage().getString().toUpperCase();
-        long parryActiveUntil = stack.getOrDefault(WhiteScytheCore.PARRY_ACTIVE_UNTIL.get(), 0L);
-        long parryCdUntil = stack.getOrDefault(WhiteScytheCore.PARRY_COOLDOWN_UNTIL.get(), 0L);
+        long parryActiveUntil = cooldowns.parryActiveUntil();
+        long parryCdUntil = cooldowns.parryUntil();
 
         String parryText;
         if (now <= parryActiveUntil && parryActiveUntil > 0) {
@@ -78,18 +80,18 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
         StringBuilder row2Builder = new StringBuilder(parryText);
 
         if (tier.hasCrescentSlash) {
-            long slashCd = stack.getOrDefault(WhiteScytheCore.SLASH_COOLDOWN_UNTIL.get(), 0L);
+            long slashCd = cooldowns.slashUntil();
             row2Builder.append("  |  [RMB] ");
             row2Builder.append(now < slashCd ? fmtSec(slashCd - now) : "OK");
         }
 
         if (tier.hasAirForgedJudgment) {
-            long judgeCd = stack.getOrDefault(WhiteScytheCore.JUDGMENT_COOLDOWN_UNTIL.get(), 0L);
+            long judgeCd = cooldowns.judgmentUntil();
             row2Builder.append("  |  [S+RMB] ");
             if (now < judgeCd) {
                 row2Builder.append(fmtSec(judgeCd - now));
-            } else if (spent > 0) {
-                int pct = (int) Math.round(spent * WhiteScytheConfig.getOrDefault(WhiteScytheConfig.RECALL_BURST_BONUS_PER_CUBE) * 100.0);
+            } else if (WhiteScytheItem.recallableCubes(stack) > 0) {
+                int pct = (int) Math.round(WhiteScytheItem.recallableCubes(stack) * WhiteScytheConfig.getOrDefault(WhiteScytheConfig.RECALL_BURST_BONUS_PER_CUBE) * 100.0);
                 row2Builder.append("RECALL +").append(pct).append("%");
             } else {
                 row2Builder.append("OK");
@@ -104,7 +106,9 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
         int boxH = 24;
 
         int cx = gui.guiWidth() / 2;
-        int top = gui.guiHeight() - 68;
+        // Sit above the action bar message, which itself moves up with extra rows of hearts or armor
+        int rows = Math.max(mc.gui.leftHeight, mc.gui.rightHeight);
+        int top = gui.guiHeight() - Math.max(rows + 9, 68) - 7 - boxH;
         int left = cx - boxW / 2;
 
         // Subtle translucent dark-blue backdrop with thin crystalline border

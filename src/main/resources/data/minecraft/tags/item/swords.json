@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "white_scythe:white_scythe_dormant",
+    "white_scythe:white_scythe_awakened",
+    "white_scythe:white_scythe"
+  ]
+}

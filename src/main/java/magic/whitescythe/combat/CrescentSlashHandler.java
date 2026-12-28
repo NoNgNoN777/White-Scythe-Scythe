@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Right-Click skill: White Crescent Slash.
- * Unleashes a piercing white-cyan crescent energy wave forward.
+ * Unleashes a white-cyan crescent energy wave forward that pierces foes and stops at the first wall.
  */
 public final class CrescentSlashHandler {
     private static final DustParticleOptions WHITE_CRYSTAL =
@@ -31,7 +31,6 @@ public final class CrescentSlashHandler {
 
     public static void cast(ServerLevel level, Player player) {
         double damage = WhiteScytheConfig.CRESCENT_SLASH_DAMAGE.get();
-        double range = WhiteScytheConfig.CRESCENT_SLASH_RANGE.get();
 
         Vec3 eyePos = player.getEyePosition().add(0.0, -0.25, 0.0);
         Vec3 forward = player.getLookAngle().normalize();
@@ -42,6 +41,8 @@ public final class CrescentSlashHandler {
             right = right.normalize();
         }
         Vec3 up = right.cross(forward).normalize();
+        double range = Math.max(0.5, SkillTargeting.distanceToWall(level, eyePos, forward,
+                WhiteScytheConfig.CRESCENT_SLASH_RANGE.get(), player));
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.15f, 1.25f);
@@ -53,7 +54,7 @@ public final class CrescentSlashHandler {
                 SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.95f, 1.45f);
 
         Set<UUID> alreadyHit = new HashSet<>();
-        int steps = Math.max(8, (int) Math.ceil(range * 2.0));
+        int steps = Math.max(1, (int) Math.ceil(range * 2.0));
         double stepLen = range / steps;
 
         for (int i = 1; i <= steps; i++) {
@@ -87,11 +88,11 @@ public final class CrescentSlashHandler {
             // Hitbox sweep along the crescent
             AABB box = new AABB(center, center).inflate(1.45, 1.15, 1.45);
             List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
-                    e -> e != player && e.isAlive() && !e.isAlliedTo(player));
+                    e -> SkillTargeting.canAffect(player, e) && SkillTargeting.canReach(level, eyePos, e));
 
             for (LivingEntity target : targets) {
-                if (alreadyHit.add(target.getUUID())) {
-                    target.hurt(level.damageSources().indirectMagic(player, player), (float) damage);
+                if (alreadyHit.add(target.getUUID()) && SkillTargeting.hurtInFull(target,
+                        level.damageSources().indirectMagic(player, player), (float) damage)) {
                     Vec3 kb = forward.scale(0.45).add(0.0, 0.15, 0.0);
                     target.push(kb.x, kb.y, kb.z);
                     level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5), target.getZ(),

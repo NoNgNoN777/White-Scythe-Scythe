@@ -10,7 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Client -> Server packet sent when the player presses the White Scythe Parry keybind (default: R).
+ * Client -> Server packet sent when the player presses the White Scythe Parry keybind (default: V).
  */
 public record ParryRequestPayload() implements CustomPacketPayload {
     public static final Type<ParryRequestPayload> TYPE =

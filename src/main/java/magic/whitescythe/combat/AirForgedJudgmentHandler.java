@@ -104,15 +104,17 @@ public final class AirForgedJudgmentHandler {
         // Apply Slowness II + AoE judgment damage
         AABB area = new AABB(origin, origin).inflate(radius, 3.0, radius);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player)
-                        && e.position().distanceToSqr(origin) <= radius * radius);
+                e -> SkillTargeting.canAffect(player, e)
+                        && e.position().distanceToSqr(origin) <= radius * radius
+                        && SkillTargeting.canReach(level, player.getEyePosition(), e));
 
         for (LivingEntity target : targets) {
+            if (!SkillTargeting.hurtInFull(target, level.damageSources().indirectMagic(player, player), (float) damage)) {
+                continue;
+            }
             if (slownessTicks > 0) {
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slownessTicks, 1));
             }
-            target.invulnerableTime = 0;
-            target.hurt(level.damageSources().indirectMagic(player, player), (float) damage);
 
             Vec3 away = target.position().subtract(origin);
             if (away.lengthSqr() > 1.0e-4) {

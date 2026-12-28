@@ -5,6 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class WhiteScytheConfig {
     public static final ModConfigSpec SPEC;
 
+    public static final ModConfigSpec.DoubleValue DORMANT_STAGE1_DAMAGE;
+    public static final ModConfigSpec.DoubleValue DORMANT_STAGE2_DAMAGE;
     public static final ModConfigSpec.DoubleValue PASSIVE_STAGE1_DAMAGE;
     public static final ModConfigSpec.DoubleValue PASSIVE_STAGE2_DAMAGE;
     public static final ModConfigSpec.DoubleValue PASSIVE_STAGE3_DAMAGE;
@@ -34,6 +36,12 @@ public final class WhiteScytheConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("passive_judgment_mark");
+        DORMANT_STAGE1_DAMAGE = builder
+                .comment("Dormant scythe: bonus magic damage of the 1st blade crystal at 3 hits.")
+                .defineInRange("dormantStage1Damage", 6.0, 0.0, 500.0);
+        DORMANT_STAGE2_DAMAGE = builder
+                .comment("Dormant scythe: bonus magic damage of the 2nd blade crystal at 6 hits.")
+                .defineInRange("dormantStage2Damage", 9.0, 0.0, 500.0);
         PASSIVE_STAGE1_DAMAGE = builder
                 .comment("Bonus magic damage when the 1st (smallest) blade crystal detonates at 3 hits.")
                 .defineInRange("stage1Damage", 8.0, 0.0, 500.0);

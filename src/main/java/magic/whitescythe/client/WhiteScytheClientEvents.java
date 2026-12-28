@@ -17,13 +17,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Registers the Parry keybind (default: R) and the minimalist Hotbar HUD overlay on the client.
+ * Registers the Parry keybind (default: V, because Iris reloads shaders on R) and the minimalist Hotbar HUD overlay on the client.
  */
 public final class WhiteScytheClientEvents {
     public static final KeyMapping PARRY_KEY = new KeyMapping(
             "key.white_scythe.parry",
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_R,
+            GLFW.GLFW_KEY_V,
             "key.categories.white_scythe"
     );
 
@@ -38,7 +38,8 @@ public final class WhiteScytheClientEvents {
 
         @SubscribeEvent
         public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-            event.registerAbove(VanillaGuiLayers.HOTBAR, WhiteScytheCore.id("hud"), WhiteScytheHudOverlay.INSTANCE);
+            // After the hearts, armor and messages, so the HUD knows how high they reach
+            event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, WhiteScytheCore.id("hud"), WhiteScytheHudOverlay.INSTANCE);
         }
     }
 

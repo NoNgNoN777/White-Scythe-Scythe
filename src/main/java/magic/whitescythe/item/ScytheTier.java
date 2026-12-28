@@ -94,7 +94,7 @@ public enum ScytheTier {
 
             @Override
             public @NotNull Ingredient getRepairIngredient() {
-                return Ingredient.of(Items.AMETHYST_SHARD, Items.QUARTZ, Items.NETHER_STAR);
+                return Ingredient.of(Items.AMETHYST_SHARD, Items.QUARTZ);
             }
         };
     }

@@ -1,6 +1,7 @@
 package magic.whitescythe.entity;
 
 import magic.whitescythe.WhiteScytheCore;
+import magic.whitescythe.combat.SkillTargeting;
 import magic.whitescythe.config.WhiteScytheConfig;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -266,11 +267,15 @@ public class JudgmentCubeEntity extends Entity {
 
         // Apply magic damage
         AABB box = new AABB(pos, pos).inflate(aoeRadius, aoeRadius * 0.75, aoeRadius);
+        if (owner == null) {
+            return; // The wielder left while the crystal was in flight
+        }
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && e != owner && (owner == null || !e.isAlliedTo(owner))
+                e -> SkillTargeting.canAffect(owner, e)
+                        && SkillTargeting.canReach(level, pos, e)
                         && e.position().add(0.0, e.getBbHeight() * 0.5, 0.0).distanceToSqr(pos) <= aoeRadius * aoeRadius);
 
-        // Ensure primary target is always hit even if slightly outside radius
+        // The marked target is always hit: it was struck on purpose, whatever it is and wherever it moved
         if (primaryTarget != null && primaryTarget.isAlive() && !targets.contains(primaryTarget)) {
             targets.add(primaryTarget);
         }
@@ -278,14 +283,8 @@ public class JudgmentCubeEntity extends Entity {
         for (LivingEntity target : targets) {
             boolean isPrimary = (target == primaryTarget);
             float dmg = (tier >= 5 || isPrimary) ? this.bonusDamage : this.bonusDamage * 0.65f;
-            // Clear vanilla post-hit i-frames so the delayed crystal detonation always deals full bonus magic damage
-            target.invulnerableTime = 0;
-            if (owner != null) {
-                target.hurt(level.damageSources().indirectMagic(this, owner), dmg);
-            } else {
-                target.hurt(level.damageSources().magic(), dmg);
-            }
-            if (tier >= 5) {
+            boolean hurt = SkillTargeting.hurtInFull(target, level.damageSources().indirectMagic(this, owner), dmg);
+            if (hurt && tier >= 5) {
                 Vec3 push = target.position().subtract(pos);
                 if (push.lengthSqr() > 1.0e-4) {
                     push = push.normalize().scale(0.75);
@@ -305,6 +304,10 @@ public class JudgmentCubeEntity extends Entity {
         this.bonusDamage = tag.getFloat("Damage");
         this.flightTicks = tag.getInt("FlightTicks");
         this.maxFlightTicks = Math.max(1, tag.getInt("MaxFlightTicks"));
+        // The target's entity id does not survive a reload, so the crystal finishes at the last known spot
+        this.fallbackTargetPos = tag.contains("GoalX")
+                ? new Vec3(tag.getDouble("GoalX"), tag.getDouble("GoalY"), tag.getDouble("GoalZ"))
+                : this.position();
     }
 
     @Override
@@ -317,5 +320,8 @@ public class JudgmentCubeEntity extends Entity {
         tag.putFloat("Damage", this.bonusDamage);
         tag.putInt("FlightTicks", this.flightTicks);
         tag.putInt("MaxFlightTicks", this.maxFlightTicks);
+        tag.putDouble("GoalX", this.fallbackTargetPos.x);
+        tag.putDouble("GoalY", this.fallbackTargetPos.y);
+        tag.putDouble("GoalZ", this.fallbackTargetPos.z);
     }
 }
