@@ -36,13 +36,19 @@ public final class AirForgedJudgmentHandler {
 
         Vec3 origin = player.position();
 
-        // Resonant crystalline chord + heavy cleave sound
+        // Layered air-forged vortex + resonant crystalline cathedral chord + heavy cleave
         level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.3f, 0.9f);
+                SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.1f, 1.35f);
         level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.3f, 0.75f);
+                SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.PLAYERS, 0.95f, 1.15f);
         level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.9f, 1.25f);
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4f, 0.85f);
+        level.playSound(null, origin.x, origin.y, origin.z,
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.1f, 1.35f);
+        level.playSound(null, origin.x, origin.y, origin.z,
+                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.35f, 0.72f);
+        level.playSound(null, origin.x, origin.y, origin.z,
+                SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.1f, 0.95f);
 
         // Inner & outer crystal rings
         spawnRing(level, origin.add(0.0, 0.25, 0.0), radius * 0.55, 28, CYAN_RING);

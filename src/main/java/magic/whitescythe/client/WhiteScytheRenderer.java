@@ -45,7 +45,8 @@ public class WhiteScytheRenderer extends GeoItemRenderer<WhiteScytheItem> {
         setBoneHidden(model, "hero_cube_5_tip", spent >= 1);
         setBoneHidden(model, "hero_cube_4_lower", spent >= 2);
         setBoneHidden(model, "hero_cube_3_mid", spent >= 3);
-        setBoneHidden(model, "hero_cube_1_shoulder", spent >= 4);
+        setBoneHidden(model, "hero_cube_2_upper", spent >= 4);
+        setBoneHidden(model, "hero_cube_1_shoulder", spent >= 5);
     }
 
     private static void setBoneHidden(BakedGeoModel model, String boneName, boolean hidden) {

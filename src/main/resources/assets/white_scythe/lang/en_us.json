@@ -6,16 +6,16 @@
   "tooltip.white_scythe.subtitle": "Design #7 — Crystalline Air-Forged",
   "tooltip.white_scythe.lore": "\"Forged from condensed ether and white crystal — every strike seals a sentence.\"",
   "tooltip.white_scythe.passive.title": "Passive — Judgment Mark",
-  "tooltip.white_scythe.passive.desc": "Every 3rd hit launches a blade crystal to detonate (+8 / +12 / +16 / +20 Special Magic DMG at 3 / 6 / 9 / 12 hits).",
+  "tooltip.white_scythe.passive.desc": "Every 3rd hit launches a blade crystal to detonate (+8 / +12 / +16 / +20 / +24 Special Magic DMG at 3 / 6 / 9 / 12 / 15 hits).",
   "tooltip.white_scythe.right_click.title": "Right-Click — White Crescent Slash",
   "tooltip.white_scythe.right_click.desc": "Unleash a piercing white-cyan crescent wave (%s Magic DMG, %s blocks, %ss CD).",
   "tooltip.white_scythe.shift_right_click.title": "Shift + Right-Click — Air-Forged Judgment",
   "tooltip.white_scythe.shift_right_click.desc": "Expand a crystal ring to slow nearby foes and execute a wide judgment cleave (%s Magic DMG, %s blocks, %ss CD).",
   "tooltip.white_scythe.hold_shift": "Hold [Shift] for skill details",
-  "tooltip.white_scythe.combo": "Judgment Charge: %s / 12",
+  "tooltip.white_scythe.combo": "Judgment Charge: %s / 15",
 
-  "message.white_scythe.combo_stage": "Judgment Mark [%s/12] — Crystal Detonation (+%s)",
-  "message.white_scythe.combo_finisher": "✦ FINAL JUDGMENT [12/12] — Core Crystal Detonation (+%s) ✦",
+  "message.white_scythe.combo_stage": "Judgment Mark [%s/15] — Crystal Detonation (+%s)",
+  "message.white_scythe.combo_finisher": "✦ FINAL JUDGMENT [15/15] — Core Crystal Detonation (+%s) ✦",
   "message.white_scythe.crystals_reformed": "✦ The Air-Forged Crystals have reformed ✦",
   "message.white_scythe.cooldown": "%s is on cooldown (%ss)"
 }

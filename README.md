@@ -14,10 +14,11 @@ Core mod for the **White Scythe Magic** modpack (Minecraft `1.21.1` / NeoForge `
 4. **Signature Skills & Escalating Crystal Detonation (Configurable via `whitescythe-server.toml`):**
    - **Base Stats:** Attack Damage `12.0`, Attack Speed `1.2`, Durability `3000`.
    - **Passive — Judgment Mark:** Every 3rd hit detaches an increasingly larger crystal cube from the blade to fly into the target and detonate:
-     - **3 Hits:** Small tip cube (`+8.0` Magic DMG)
-     - **6 Hits:** Lower blade cube (`+12.0` Magic DMG)
-     - **9 Hits:** Mid blade cube (`+16.0` Magic DMG)
-     - **12 Hits (Special Finisher):** Largest core shoulder cube (`+20.0` AoE Magic DMG + shockwave ring + pillar), then all crystals reform onto the scythe.
+     - **3 Hits (Stage 1):** Tip cube (`+8.0` Magic DMG)
+     - **6 Hits (Stage 2):** Lower blade cube (`+12.0` Magic DMG)
+     - **9 Hits (Stage 3):** Mid blade cube (`+16.0` Magic DMG)
+     - **12 Hits (Stage 4):** Upper blade cube (`+20.0` Magic DMG + shockwave ring)
+     - **15 Hits (Stage 5 — Special Finisher):** Largest core shoulder cube (`+24.0` AoE Magic DMG + shockwave ring + pillar of light), then all 5 crystals reform onto the scythe.
    - **Right-Click — White Crescent Slash:** Piercing white-cyan crescent wave (`10.0` Magic DMG, `14` blocks, `5s` CD).
    - **Shift + Right-Click — Air-Forged Judgment:** Expanding crystal ring applying Slowness II (`3s`) + wide AoE cleave (`16.0` Magic DMG, `5.5` block radius, `18s` CD).
 

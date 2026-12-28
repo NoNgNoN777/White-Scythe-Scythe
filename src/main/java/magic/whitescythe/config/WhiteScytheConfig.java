@@ -9,7 +9,8 @@ public final class WhiteScytheConfig {
     public static final ModConfigSpec.DoubleValue PASSIVE_STAGE2_DAMAGE;
     public static final ModConfigSpec.DoubleValue PASSIVE_STAGE3_DAMAGE;
     public static final ModConfigSpec.DoubleValue PASSIVE_STAGE4_DAMAGE;
-    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE4_AOE_RADIUS;
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE5_DAMAGE;
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE5_AOE_RADIUS;
     public static final ModConfigSpec.IntValue PASSIVE_COMBO_TIMEOUT_SECONDS;
 
     public static final ModConfigSpec.DoubleValue CRESCENT_SLASH_DAMAGE;
@@ -37,11 +38,14 @@ public final class WhiteScytheConfig {
                 .comment("Bonus magic damage when the 3rd blade crystal detonates at 9 hits.")
                 .defineInRange("stage3Damage", 16.0, 0.0, 500.0);
         PASSIVE_STAGE4_DAMAGE = builder
-                .comment("Bonus magic damage when the 4th (largest) core crystal detonates as the Special Finisher at 12 hits.")
-                .defineInRange("stage4FinisherDamage", 20.0, 0.0, 1000.0);
-        PASSIVE_STAGE4_AOE_RADIUS = builder
-                .comment("AoE crystal burst radius (in blocks) for the 12-hit Special Finisher.")
-                .defineInRange("stage4AoeRadius", 4.5, 1.0, 20.0);
+                .comment("Bonus magic damage when the 4th blade crystal detonates at 12 hits.")
+                .defineInRange("stage4Damage", 20.0, 0.0, 500.0);
+        PASSIVE_STAGE5_DAMAGE = builder
+                .comment("Bonus magic damage when the 5th (largest) core crystal detonates as the Special Finisher at 15 hits.")
+                .defineInRange("stage5FinisherDamage", 24.0, 0.0, 1000.0);
+        PASSIVE_STAGE5_AOE_RADIUS = builder
+                .comment("AoE crystal burst radius (in blocks) for the 15-hit Special Finisher.")
+                .defineInRange("stage5AoeRadius", 5.0, 1.0, 24.0);
         PASSIVE_COMBO_TIMEOUT_SECONDS = builder
                 .comment("Seconds without landing a hit before Judgment Mark resets and spent crystals reform.")
                 .defineInRange("comboTimeoutSeconds", 10, 2, 120);

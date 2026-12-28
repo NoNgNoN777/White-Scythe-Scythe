@@ -173,13 +173,14 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             hits++;
             stack.set(WhiteScytheCore.COMBO_LAST_TICK.get(), now);
 
-            if (hits == 3 || hits == 6 || hits == 9 || hits == 12) {
-                int tier = hits / 3; // 1, 2, 3, 4
+            if (hits == 3 || hits == 6 || hits == 9 || hits == 12 || hits == 15) {
+                int tier = hits / 3; // 1, 2, 3, 4, 5
                 double bonusDmg = switch (tier) {
                     case 1 -> WhiteScytheConfig.PASSIVE_STAGE1_DAMAGE.get();
                     case 2 -> WhiteScytheConfig.PASSIVE_STAGE2_DAMAGE.get();
                     case 3 -> WhiteScytheConfig.PASSIVE_STAGE3_DAMAGE.get();
-                    default -> WhiteScytheConfig.PASSIVE_STAGE4_DAMAGE.get();
+                    case 4 -> WhiteScytheConfig.PASSIVE_STAGE4_DAMAGE.get();
+                    default -> WhiteScytheConfig.PASSIVE_STAGE5_DAMAGE.get();
                 };
 
                 // Detach crystal cube from the scythe blade and launch it into the target!
@@ -187,10 +188,10 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 JudgmentCubeEntity.launch(serverLevel, player, target, tier, (float) bonusDmg);
 
                 long animId = GeoItem.getOrAssignId(stack, serverLevel);
-                if (tier >= 4) {
-                    // 12th hit: Special Finisher! Reset hit counter & schedule crystal reform in 1s.
+                if (tier >= 5) {
+                    // 15th hit: Final Judgment Special Finisher! Reset hit counter & schedule crystal reform in 1.1s.
                     stack.set(WhiteScytheCore.COMBO_HITS.get(), 0);
-                    stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), now + 20L);
+                    stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), now + 22L);
                     triggerAnim(player, animId, "skill", "skill_judgment");
                     player.displayClientMessage(
                             Component.translatable("message.white_scythe.combo_finisher",
@@ -206,8 +207,11 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 }
             } else {
                 stack.set(WhiteScytheCore.COMBO_HITS.get(), hits);
+                float chargePitch = 1.22f + (hits % 3) * 0.16f + (hits / 3) * 0.05f;
                 serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(),
-                        SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.55f, 1.3f + (hits % 3) * 0.15f);
+                        SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7f, chargePitch);
+                serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.5f, chargePitch + 0.15f);
             }
         }
         return result;
@@ -310,7 +314,11 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                     long animId = GeoItem.getOrAssignId(stack, serverLevel);
                     triggerAnim(player, animId, "skill", "crystal_reform");
                     serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                            SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7f, 1.6f);
+                            SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.85f, 1.35f);
+                    serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.75f);
+                    serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
+                            SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.65f, 1.6f);
                     if (finisherReformReady) {
                         player.displayClientMessage(
                                 Component.translatable("message.white_scythe.crystals_reformed")

@@ -375,6 +375,7 @@ $animDoc = [ordered]@{
             animation_length = 0.45
             bones = [ordered]@{
                 "hero_cube_1_shoulder" = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.3" = @(1.18, 1.18, 1.18); "0.45" = @(1, 1, 1) } }
+                "hero_cube_2_upper"    = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.3" = @(1.18, 1.18, 1.18); "0.45" = @(1, 1, 1) } }
                 "hero_cube_3_mid"      = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.3" = @(1.18, 1.18, 1.18); "0.45" = @(1, 1, 1) } }
                 "hero_cube_4_lower"    = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.3" = @(1.18, 1.18, 1.18); "0.45" = @(1, 1, 1) } }
                 "hero_cube_5_tip"      = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.3" = @(1.18, 1.18, 1.18); "0.45" = @(1, 1, 1) } }

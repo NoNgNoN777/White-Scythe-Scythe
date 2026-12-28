@@ -44,9 +44,13 @@ public final class CrescentSlashHandler {
         Vec3 up = right.cross(forward).normalize();
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.1f, 1.25f);
+                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.15f, 1.25f);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.45f);
+                SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.9f, 1.35f);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.15f, 1.55f);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.95f, 1.45f);
 
         Set<UUID> alreadyHit = new HashSet<>();
         int steps = Math.max(8, (int) Math.ceil(range * 2.0));

@@ -26,10 +26,11 @@ import java.util.UUID;
 /**
  * A detached glowing crystal cube from the White Scythe blade that flies
  * to the marked target and detonates for escalating magic damage.
- * Tier 1 (3 hits): +8.0  (small tip cube)
- * Tier 2 (6 hits): +12.0 (lower blade cube)
- * Tier 3 (9 hits): +16.0 (mid blade cube)
- * Tier 4 (12 hits): +20.0 Special Finisher (largest core shoulder cube, wide AoE)
+ * Stage 1 (3 hits):  +8.0  (hero_cube_5_tip — smallest)
+ * Stage 2 (6 hits):  +12.0 (hero_cube_4_lower)
+ * Stage 3 (9 hits):  +16.0 (hero_cube_3_mid)
+ * Stage 4 (12 hits): +20.0 (hero_cube_2_upper)
+ * Stage 5 (15 hits): +24.0 Special Finisher (hero_cube_1_shoulder — largest core cube, wide AoE)
  */
 public class JudgmentCubeEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_TIER =
@@ -80,22 +81,33 @@ public class JudgmentCubeEntity extends Entity {
             case 1 -> 6;
             case 2 -> 7;
             case 3 -> 8;
-            default -> 10;
+            case 4 -> 9;
+            default -> 11;
         };
 
         float scale = switch (tier) {
-            case 1 -> 0.34f;
-            case 2 -> 0.48f;
-            case 3 -> 0.66f;
-            default -> 0.94f;
+            case 1 -> 0.32f;
+            case 2 -> 0.44f;
+            case 3 -> 0.58f;
+            case 4 -> 0.76f;
+            default -> 1.02f;
         };
         cube.setTier(tier);
         cube.setCubeScale(scale);
 
         level.addFreshEntity(cube);
+
+        // Layered crystal detach + air-forged launch sound
         level.playSound(null, startPos.x, startPos.y, startPos.z,
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
-                0.85f + tier * 0.1f, 1.55f - tier * 0.14f);
+                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS,
+                0.85f + tier * 0.12f, 1.65f - tier * 0.14f);
+        level.playSound(null, startPos.x, startPos.y, startPos.z,
+                SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS,
+                0.65f + tier * 0.08f, 1.45f - tier * 0.1f);
+        if (tier >= 4) {
+            level.playSound(null, startPos.x, startPos.y, startPos.z,
+                    SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.85f, 1.25f + (tier == 5 ? 0.25f : 0.0f));
+        }
         return cube;
     }
 
@@ -110,7 +122,7 @@ public class JudgmentCubeEntity extends Entity {
     }
 
     public void setTier(int tier) {
-        this.entityData.set(DATA_TIER, Math.max(1, Math.min(4, tier)));
+        this.entityData.set(DATA_TIER, Math.max(1, Math.min(5, tier)));
     }
 
     public float getCubeScale() {
@@ -162,44 +174,73 @@ public class JudgmentCubeEntity extends Entity {
         int tier = getTier();
         Player owner = this.ownerUuid != null ? level.getPlayerByUUID(this.ownerUuid) : null;
 
-        // Sound effects scaled by crystal size / tier
-        float pitch = Math.max(0.55f, 1.45f - (tier - 1) * 0.24f);
+        // Escalating layered sound effects across Stages 1 -> 5
+        float crystalPitch = Math.max(0.62f, 1.55f - (tier - 1) * 0.21f);
         level.playSound(null, pos.x, pos.y, pos.z,
-                SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0f + tier * 0.2f, pitch);
+                SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0f + tier * 0.16f, crystalPitch);
         level.playSound(null, pos.x, pos.y, pos.z,
-                SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.85f + tier * 0.15f, pitch + 0.1f);
+                SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f + tier * 0.12f, crystalPitch + 0.12f);
 
-        if (tier >= 4) {
-            // Special Finisher (12th hit — largest core crystal!)
+        if (tier == 1) {
             level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.85f, 1.35f);
+                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.8f);
+        } else if (tier == 2) {
             level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.5f, 0.85f);
+                    SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9f, 1.4f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.45f);
+        } else if (tier == 3) {
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.55f, 1.6f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.25f, 1.2f);
+        } else if (tier == 4) {
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0f, 1.15f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.1f, 1.35f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4f, 0.95f);
+        } else {
+            // Stage 5 (15th hit — FINAL JUDGMENT SPECIAL FINISHER!)
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.0f, 1.25f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.95f, 1.05f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.6f, 0.78f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.56f);
+            level.playSound(null, pos.x, pos.y, pos.z,
+                    SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.25f, 1.35f);
         }
 
-        // Explosion radius scales with crystal tier
+        // Explosion radius scales with crystal stage (1..5)
         double aoeRadius = switch (tier) {
             case 1 -> 1.6;
-            case 2 -> 2.3;
-            case 3 -> 3.1;
-            default -> WhiteScytheConfig.PASSIVE_STAGE4_AOE_RADIUS.get();
+            case 2 -> 2.2;
+            case 3 -> 2.8;
+            case 4 -> 3.6;
+            default -> WhiteScytheConfig.PASSIVE_STAGE5_AOE_RADIUS.get();
         };
 
         // Visual burst
-        int shardCount = 14 + tier * 12;
-        double spread = 0.35 + tier * 0.22;
+        int shardCount = 14 + tier * 11;
+        double spread = 0.35 + tier * 0.20;
         level.sendParticles(WHITE_DUST, pos.x, pos.y, pos.z, shardCount, spread, spread, spread, 0.0);
         level.sendParticles(CYAN_DUST, pos.x, pos.y, pos.z, shardCount, spread * 1.15, spread, spread * 1.15, 0.0);
-        level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 8 + tier * 6, spread, spread, spread, 0.12 + tier * 0.04);
+        level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 8 + tier * 6, spread, spread, spread, 0.12 + tier * 0.035);
         level.sendParticles(ParticleTypes.SNOWFLAKE, pos.x, pos.y, pos.z, 6 + tier * 5, spread, spread, spread, 0.08);
         if (tier >= 2) {
             level.sendParticles(ParticleTypes.EXPLOSION, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
         }
         if (tier >= 4) {
-            // Shockwave ring + vertical pillar of light for the 12-hit Special Finisher
-            level.sendParticles(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
-            for (int i = 0; i < 40; i++) {
-                double angle = (Math.PI * 2.0 * i) / 40.0;
+            // Stage 4 shockwave ring
+            int pts = (tier >= 5) ? 48 : 28;
+            for (int i = 0; i < pts; i++) {
+                double angle = (Math.PI * 2.0 * i) / pts;
                 double rx = pos.x + Math.cos(angle) * aoeRadius;
                 double rz = pos.z + Math.sin(angle) * aoeRadius;
                 level.sendParticles(WHITE_DUST, rx, pos.y, rz, 1, 0.05, 0.12, 0.05, 0.0);
@@ -211,9 +252,13 @@ public class JudgmentCubeEntity extends Entity {
                             1, 0.05, 0.1, 0.05, 0.0);
                 }
             }
-            for (int h = 0; h < 10; h++) {
+        }
+        if (tier >= 5) {
+            // Stage 5 Special Finisher: Flash + towering pillar of white-cyan light
+            level.sendParticles(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+            for (int h = 0; h < 12; h++) {
                 level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + h * 0.45, pos.z,
-                        2, 0.22, 0.05, 0.22, 0.02);
+                        2, 0.25, 0.05, 0.25, 0.02);
             }
         }
 
@@ -230,7 +275,7 @@ public class JudgmentCubeEntity extends Entity {
 
         for (LivingEntity target : targets) {
             boolean isPrimary = (target == primaryTarget);
-            float dmg = (tier >= 4 || isPrimary) ? this.bonusDamage : this.bonusDamage * 0.65f;
+            float dmg = (tier >= 5 || isPrimary) ? this.bonusDamage : this.bonusDamage * 0.65f;
             // Clear vanilla post-hit i-frames so the delayed crystal detonation always deals full bonus magic damage
             target.invulnerableTime = 0;
             if (owner != null) {
@@ -238,11 +283,11 @@ public class JudgmentCubeEntity extends Entity {
             } else {
                 target.hurt(level.damageSources().magic(), dmg);
             }
-            if (tier >= 4) {
+            if (tier >= 5) {
                 Vec3 push = target.position().subtract(pos);
                 if (push.lengthSqr() > 1.0e-4) {
-                    push = push.normalize().scale(0.65);
-                    target.push(push.x, 0.35, push.z);
+                    push = push.normalize().scale(0.75);
+                    target.push(push.x, 0.38, push.z);
                 }
             }
         }
