@@ -1,75 +1,37 @@
-﻿# Converts Design #7 (white_scythe_07.bbmodel + white_scythe_07.png) into:
-# 1. Remapped 64x64 texture (shaft_and_collars [0,0..16,16] moved to [0,32..16,48])
-# 2. Glowmask texture (_glowmask.png) glowing ONLY on crystals, spikes, drift, wisps, and tip_blade
-# 3. GeckoLib 1.12.0 .geo.json (15 animated bones under root)
-# 4. GeckoLib .animation.json (idle, skill_slash, skill_judgment, crystal_reform)
-# 5. Item display model (models/item/white_scythe.json with builtin/entity + display transforms)
-# 6. Blockbench GeckoLib .bbmodel (models/white_scythe_07_geckolib.bbmodel) for previewing in Blockbench
+﻿# Builds the game files of the three White Scythe models from their Blockbench sources in -SourceDir:
+#   white_scythe_dormant.bbmodel        Tier 1: sealed frost-steel blade, no glowmask
+#   white_scythe_07.bbmodel             Tier 2: Design #7 with floating crystals
+#   white_scythe_transcendent.bbmodel   Tier 3: Design #7 plus halo, wing arc, core, fins and gilded collars
+# For each tier it writes textures/item/*.png (+ _glowmask.png), geo/item/*.geo.json,
+# animations/item/*.animation.json, models/item/*.json and a Blockbench preview in models/.
+#
+# Usage: powershell -File tools/convert_model.ps1 [-SourceDir <folder with the three .bbmodel files and textures>]
+param(
+    [string]$SourceDir = (Join-Path $PSScriptRoot "..\..\models\white_scythe_07"),
+    [string]$RepoRoot  = (Join-Path $PSScriptRoot "..")
+)
 
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
 
-$srcBbmodel = "D:\minecraft\models\white_scythe_07\white_scythe_07.bbmodel"
-$srcPng     = "D:\minecraft\models\white_scythe_07\white_scythe_07.png"
-$repoRoot   = "D:\minecraft\White-Scythe-Scythe"
+$SourceDir = (Resolve-Path $SourceDir).Path
+$RepoRoot  = (Resolve-Path $RepoRoot).Path
+$srcBbmodel = Join-Path $SourceDir "white_scythe_07.bbmodel"
+$srcPng     = Join-Path $SourceDir "white_scythe_07.png"
 
-$resBase    = Join-Path $repoRoot "src\main\resources\assets\white_scythe"
+$resBase    = Join-Path $RepoRoot "src\main\resources\assets\white_scythe"
 $texDir     = Join-Path $resBase "textures\item"
 $geoDir     = Join-Path $resBase "geo\item"
 $animDir    = Join-Path $resBase "animations\item"
 $modelDir   = Join-Path $resBase "models\item"
-$bbOutDir   = Join-Path $repoRoot "models"
+$bbOutDir   = Join-Path $RepoRoot "models"
 
 foreach ($dir in @($texDir, $geoDir, $animDir, $modelDir, $bbOutDir)) {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
 }
 
 # ------------------------------------------------------------------
-# 1 & 2. Texture + Glowmask generation
-# ------------------------------------------------------------------
-$dstPng      = Join-Path $texDir "white_scythe_07.png"
-$dstGlowPng  = Join-Path $texDir "white_scythe_07_glowmask.png"
-
-$srcBmp = [System.Drawing.Bitmap]::FromFile($srcPng)
-$outBmp = New-Object System.Drawing.Bitmap(64, 64, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-$glowBmp = New-Object System.Drawing.Bitmap(64, 64, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-
-for ($y = 0; $y -lt 64; $y++) {
-    for ($x = 0; $x -lt 64; $x++) {
-        $px = $srcBmp.GetPixel($x, $y)
-        $outBmp.SetPixel($x, $y, $px)
-
-        # Glowmask: keep ONLY crystal/blade tiles:
-        #   Row 0 (y=0..15):  x=0..31  (hero_cube tiles [0,0..16,16] and [16,0..32,16])
-        #   Row 1 (y=16..31): x=0..47  (spikes/wisps/tip_blade tiles)
-        # Exclude shaft_and_collars tiles:
-        #   [32,0..48,16], [48,0..64,16], and remapped [0,32..16,48]
-        $isGlowTile = (($y -ge 0 -and $y -lt 16 -and $x -ge 0 -and $x -lt 32) -or
-                       ($y -ge 16 -and $y -lt 32 -and $x -ge 0 -and $x -lt 48))
-        if ($isGlowTile -and $px.A -gt 0) {
-            $glowBmp.SetPixel($x, $y, $px)
-        } else {
-            $glowBmp.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(0, 0, 0, 0))
-        }
-    }
-}
-
-# Copy tile [0,0..16,16] into [0,32..16,48] on base texture for shaft_and_collars (non-glowing)
-for ($y = 0; $y -lt 16; $y++) {
-    for ($x = 0; $x -lt 16; $x++) {
-        $outBmp.SetPixel($x, $y + 32, $srcBmp.GetPixel($x, $y))
-    }
-}
-
-$outBmp.Save($dstPng, [System.Drawing.Imaging.ImageFormat]::Png)
-$glowBmp.Save($dstGlowPng, [System.Drawing.Imaging.ImageFormat]::Png)
-$srcBmp.Dispose()
-$outBmp.Dispose()
-$glowBmp.Dispose()
-Write-Host "Wrote texture & glowmask: $dstPng , $dstGlowPng"
-
-# ------------------------------------------------------------------
-# Helper: Round cleanly
+# Helpers
 # ------------------------------------------------------------------
 function Round4([double]$v) {
     $rv = [math]::Round($v, 4)
@@ -77,192 +39,177 @@ function Round4([double]$v) {
     return $rv
 }
 
-# ------------------------------------------------------------------
-# 3. Parse source bbmodel and build GeckoLib .geo.json (1.12.0)
-# ------------------------------------------------------------------
-$bb = Get-Content -Raw $srcBbmodel | ConvertFrom-Json
-$elemByUuid = @{}
-foreach ($e in $bb.elements) { $elemByUuid[$e.uuid] = $e }
-
-# Map east <-> west for Bedrock X-mirroring
-$faceMap = @{
-    "north" = "north"
-    "south" = "south"
-    "east"  = "west"
-    "west"  = "east"
-    "up"    = "up"
-    "down"  = "down"
+# Same name, same id: running the tool twice gives the same files
+function New-StableId([string]$name) {
+    $md5 = [System.Security.Cryptography.MD5]::Create()
+    $hash = $md5.ComputeHash([System.Text.Encoding]::UTF8.GetBytes("white_scythe/" + $name))
+    return (New-Object System.Guid (,$hash)).ToString()
 }
 
-$bones = New-Object System.Collections.ArrayList
+function Write-Json([string]$path, $doc, [int]$depth) {
+    [System.IO.File]::WriteAllText($path, ($doc | ConvertTo-Json -Depth $depth), (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "Wrote $path"
+}
 
-# Root bone at (0, 0, 0) — GeoItemRenderer translates by (0.5, 0.51, 0.5),
-# and we align Y cleanly in WhiteScytheRenderer.preRender so item display matches java_block!
-[void]$bones.Add([ordered]@{
-    name  = "root"
-    pivot = @(0, 0, 0)
-})
+# ------------------------------------------------------------------
+# Textures: 64x64 sheet of 16x16 tiles, addressed by the tile's top-left corner
+#   [0,0] crystal  [16,0] cyan crystal  [32,0] shaft  [48,0] lips
+#   [0,16] [16,16] [32,16] shards       [48,16] Tier 3 azure
+#   [0,32] collars (copy of [0,0] that does not glow)  [16,32] Tier 3 wing blades
+# ------------------------------------------------------------------
+$srcBmp = [System.Drawing.Bitmap]::FromFile($srcPng)
 
-foreach ($g in $bb.outliner) {
-    $gName = $g.name
-    $isShaft = ($gName -eq "shaft_and_collars")
-    $gx = [double]$g.origin[0]
-    $gy = [double]$g.origin[1]
-    $gz = [double]$g.origin[2]
+function New-Sheet {
+    return New-Object System.Drawing.Bitmap(64, 64, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+}
 
-    # Bedrock 1.12.0 pivot (X shifted by -8 and negated; Z shifted by -8)
-    $bonePivot = @( (Round4(-($gx - 8.0))), (Round4($gy)), (Round4($gz - 8.0)) )
+function Copy-Tile($bmp, [int]$sx, [int]$sy, [int]$dx, [int]$dy) {
+    for ($y = 0; $y -lt 16; $y++) { for ($x = 0; $x -lt 16; $x++) { $bmp.SetPixel($dx + $x, $dy + $y, $srcBmp.GetPixel($sx + $x, $sy + $y)) } }
+}
 
-    $cubes = New-Object System.Collections.ArrayList
-    foreach ($cid in $g.children) {
-        $e = $elemByUuid[$cid]
-        $fx = [double]$e.from[0]; $fy = [double]$e.from[1]; $fz = [double]$e.from[2]
-        $tx = [double]$e.to[0];   $ty = [double]$e.to[1];   $tz = [double]$e.to[2]
-
-        $sx = Round4($tx - $fx)
-        $sy = Round4($ty - $fy)
-        $sz = Round4($tz - $fz)
-
-        $origin = @( (Round4(-($tx - 8.0))), (Round4($fy)), (Round4($fz - 8.0)) )
-
-        # Per-face UV (remapping shaft_and_collars [0,0..16,16] -> [0,32..16,48])
-        $uvObj = [ordered]@{}
-        foreach ($srcFace in @("north", "east", "south", "west", "up", "down")) {
-            $dstFace = $faceMap[$srcFace]
-            $fData = $e.faces.$srcFace
-            if ($null -ne $fData) {
-                $u1 = [double]$fData.uv[0]
-                $v1 = [double]$fData.uv[1]
-                $u2 = [double]$fData.uv[2]
-                $v2 = [double]$fData.uv[3]
-                if ($isShaft -and $u1 -eq 0 -and $v1 -eq 0 -and $u2 -eq 16 -and $v2 -eq 16) {
-                    $v1 = 32
-                    $v2 = 48
-                }
-                $uvObj[$dstFace] = [ordered]@{
-                    uv      = @( (Round4($u1)), (Round4($v1)) )
-                    uv_size = @( (Round4($u2 - $u1)), (Round4($v2 - $v1)) )
-                }
-            }
+# The glowmask keeps only the tiles that shine
+function Save-Texture($bmp, [string]$name, $glowTiles) {
+    $path = Join-Path $texDir "$name.png"
+    $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    Write-Host "Wrote $path"
+    if ($glowTiles) {
+        $glow = New-Sheet
+        foreach ($t in $glowTiles) {
+            for ($y = $t[1]; $y -lt $t[1] + 16; $y++) { for ($x = $t[0]; $x -lt $t[0] + 16; $x++) { $glow.SetPixel($x, $y, $bmp.GetPixel($x, $y)) } }
         }
-
-        $cube = [ordered]@{
-            origin = $origin
-            size   = @($sx, $sy, $sz)
-            uv     = $uvObj
-        }
-
-        if ($null -ne $e.rotation) {
-            $rx = [double]$e.rotation[0]
-            $ry = [double]$e.rotation[1]
-            $rz = [double]$e.rotation[2]
-            if ($rx -ne 0 -or $ry -ne 0 -or $rz -ne 0) {
-                $ox = [double]$e.origin[0]
-                $oy = [double]$e.origin[1]
-                $oz = [double]$e.origin[2]
-                $cube["pivot"]    = @( (Round4(-($ox - 8.0))), (Round4($oy)), (Round4($oz - 8.0)) )
-                $cube["rotation"] = @( (Round4(-$rx)), (Round4(-$ry)), (Round4($rz)) )
-            }
-        }
-
-        [void]$cubes.Add($cube)
+        $glowPath = Join-Path $texDir ($name + "_glowmask.png")
+        $glow.Save($glowPath, [System.Drawing.Imaging.ImageFormat]::Png)
+        $glow.Dispose()
+        Write-Host "Wrote $glowPath"
     }
-
-    $bone = [ordered]@{
-        name   = $gName
-        parent = "root"
-        pivot  = $bonePivot
-        cubes  = $cubes
-    }
-    [void]$bones.Add($bone)
+    $bmp.Dispose()
 }
 
-$geoDoc = [ordered]@{
-    format_version = "1.12.0"
-    "minecraft:geometry" = @(
-        [ordered]@{
-            description = [ordered]@{
-                identifier            = "geometry.white_scythe_07"
-                texture_width         = 64
-                texture_height        = 64
-                visible_bounds_width  = 4
-                visible_bounds_height = 4
-                visible_bounds_offset = @(0, 1.0, 0)
-            }
-            bones = $bones
-        }
-    )
-}
+$glow07 = @(@(0, 0), @(16, 0), @(0, 16), @(16, 16), @(32, 16))
+$allTiles = @(@(0, 0), @(16, 0), @(32, 0), @(48, 0), @(0, 16), @(16, 16), @(32, 16))
 
-$geoPath = Join-Path $geoDir "white_scythe_07.geo.json"
-$geoJson = $geoDoc | ConvertTo-Json -Depth 12
-[System.IO.File]::WriteAllText($geoPath, $geoJson, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote geo model: $geoPath ($($bones.Count) bones)"
+# Tier 2
+$sheet = New-Sheet
+foreach ($t in $allTiles) { Copy-Tile $sheet $t[0] $t[1] $t[0] $t[1] }
+Copy-Tile $sheet 0 0 0 32
+Save-Texture $sheet "white_scythe_07" $glow07
+
+$srcBmp.Dispose()
+
+# Tiers 1 and 3 come with finished sheets. Tier 1 does not glow, so its empty glowmask is left out.
+foreach ($file in @("white_scythe_dormant.png", "white_scythe_transcendent.png", "white_scythe_transcendent_glowmask.png")) {
+    Copy-Item (Join-Path $SourceDir $file) (Join-Path $texDir $file) -Force
+    Write-Host "Wrote $(Join-Path $texDir $file)"
+}
 
 # ------------------------------------------------------------------
-# 4. GeckoLib Animations (idle, skill_slash, skill_judgment, crystal_reform)
+# Source models
+# ------------------------------------------------------------------
+$bb = Get-Content -Raw -Encoding UTF8 $srcBbmodel | ConvertFrom-Json
+
+# A tier is a list of bones: name, parent, pivot and cubes, all in Blockbench coordinates centred on the shaft.
+# Design #7 is a java_block project, centred on (8, 8); the other two are GeckoLib projects, centred on (0, 0).
+function Read-Bones($model, [double]$center) {
+    $elemByUuid = @{}
+    foreach ($e in $model.elements) { $elemByUuid[$e.uuid] = $e }
+    $groups = @($model.outliner)
+    if ($groups.Count -eq 1 -and $groups[0].name -eq "root") { $groups = @($groups[0].children) }
+    $list = New-Object System.Collections.ArrayList
+    foreach ($g in $groups) {
+        $cubes = New-Object System.Collections.ArrayList
+        foreach ($cid in $g.children) {
+            $e = $elemByUuid[$cid]
+            $uv = $e.faces.north.uv
+            $tile = @([int]$uv[0], [int]$uv[1])
+            $rot = @(0, 0, 0)
+            if ($null -ne $e.rotation) { $rot = @($e.rotation) }
+            # Collars share the crystal tile in Design #7; give them the copy that does not glow
+            if ($g.name -eq "shaft_and_collars" -and $tile[0] -eq 0 -and $tile[1] -eq 0) { $tile = @(0, 32) }
+            [void]$cubes.Add([pscustomobject]@{
+                name = $e.name; uuid = $e.uuid; color = $e.color; tile = $tile; rotation = $rot; hasRotation = ($null -ne $e.rotation)
+                from = @(([double]$e.from[0] - $center), [double]$e.from[1], ([double]$e.from[2] - $center))
+                to   = @(([double]$e.to[0] - $center), [double]$e.to[1], ([double]$e.to[2] - $center))
+                origin = @(([double]$e.origin[0] - $center), [double]$e.origin[1], ([double]$e.origin[2] - $center))
+            })
+        }
+        [void]$list.Add([pscustomobject]@{
+            name = $g.name; parent = "root"; uuid = $g.uuid; cubes = $cubes
+            pivot = @(([double]$g.origin[0] - $center), [double]$g.origin[1], ([double]$g.origin[2] - $center))
+        })
+    }
+    return ,$list
+}
+
+function Read-Source([string]$file) { return (Get-Content -Raw -Encoding UTF8 (Join-Path $SourceDir $file) | ConvertFrom-Json) }
+
+$bones07      = Read-Bones $bb 8.0
+$dormant      = Read-Bones (Read-Source "white_scythe_dormant.bbmodel") 0.0
+$transcendent = Read-Bones (Read-Source "white_scythe_transcendent.bbmodel") 0.0
+
+# ------------------------------------------------------------------
+# Animations. Every looping spin ends on a whole turn after 16 s, so the loop has no visible jump.
 # ------------------------------------------------------------------
 $animDoc = [ordered]@{
     format_version = "1.8.0"
     animations = [ordered]@{
         "idle" = [ordered]@{
             loop = $true
-            animation_length = 4.0
+            animation_length = 16.0
             bones = [ordered]@{
                 "hero_cube_1_shoulder" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90) * 0.45", 0)
+                    position = @(0, "math.sin(query.anim_time * 90) * 0.45 + math.sin(query.anim_time * 67.5 + 77) * 0.16", 0)
                     rotation = @("math.sin(query.anim_time * 90 + 20) * 6", "query.anim_time * 45", "math.cos(query.anim_time * 90) * 5")
                 }
                 "hero_cube_2_upper" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 55) * 0.55", 0)
-                    rotation = @("math.cos(query.anim_time * 90 + 40) * 7", "-query.anim_time * 55", "math.sin(query.anim_time * 90 + 30) * 6")
+                    position = @(0, "math.sin(query.anim_time * 90 + 55) * 0.55 + math.sin(query.anim_time * 45 + 154) * 0.19", 0)
+                    rotation = @("math.cos(query.anim_time * 90 + 40) * 7", "-query.anim_time * 45", "math.sin(query.anim_time * 90 + 30) * 6")
                 }
                 "hero_cube_3_mid" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 110) * 0.6", 0)
-                    rotation = @("math.sin(query.anim_time * 90 + 90) * 8", "query.anim_time * 65", "math.cos(query.anim_time * 90 + 60) * 7")
+                    position = @(0, "math.sin(query.anim_time * 90 + 110) * 0.6 + math.sin(query.anim_time * 112.5 + 231) * 0.21", 0)
+                    rotation = @("math.sin(query.anim_time * 90 + 90) * 8", "query.anim_time * 67.5", "math.cos(query.anim_time * 90 + 60) * 7")
                 }
                 "hero_cube_4_lower" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 165) * 0.65", 0)
-                    rotation = @("math.cos(query.anim_time * 90 + 140) * 9", "-query.anim_time * 75", "math.sin(query.anim_time * 90 + 120) * 8")
+                    position = @(0, "math.sin(query.anim_time * 90 + 165) * 0.65 + math.sin(query.anim_time * 22.5 + 308) * 0.23", 0)
+                    rotation = @("math.cos(query.anim_time * 90 + 140) * 9", "-query.anim_time * 67.5", "math.sin(query.anim_time * 90 + 120) * 8")
                 }
                 "hero_cube_5_tip" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 220) * 0.7", 0)
+                    position = @(0, "math.sin(query.anim_time * 90 + 220) * 0.7 + math.sin(query.anim_time * 67.5 + 25) * 0.24", 0)
                     rotation = @("math.sin(query.anim_time * 90 + 200) * 10", "query.anim_time * 90", "math.cos(query.anim_time * 90 + 180) * 9")
                 }
                 "hero_cube_top" = [ordered]@{
-                    position = @("math.cos(query.anim_time * 90 + 45) * 0.25", "math.sin(query.anim_time * 90 + 80) * 0.65", 0)
-                    rotation = @("math.sin(query.anim_time * 90) * 12", "query.anim_time * 80", "math.cos(query.anim_time * 90) * 10")
+                    position = @("math.cos(query.anim_time * 90 + 45) * 0.25 + math.sin(query.anim_time * 45 + 102) * 0.09", "math.sin(query.anim_time * 90 + 80) * 0.65 + math.sin(query.anim_time * 112.5 + 179) * 0.23", 0)
+                    rotation = @("math.sin(query.anim_time * 90) * 12", "query.anim_time * 90", "math.cos(query.anim_time * 90) * 10")
                 }
                 "hero_cube_under" = [ordered]@{
-                    position = @("math.sin(query.anim_time * 90 + 150) * 0.2", "math.sin(query.anim_time * 90 + 260) * 0.5", 0)
-                    rotation = @("math.cos(query.anim_time * 90 + 70) * 10", "-query.anim_time * 85", "math.sin(query.anim_time * 90 + 90) * 10")
+                    position = @("math.sin(query.anim_time * 90 + 150) * 0.2 + math.sin(query.anim_time * 22.5 + 256) * 0.07", "math.sin(query.anim_time * 90 + 260) * 0.5 + math.sin(query.anim_time * 67.5 + 333) * 0.17", 0)
+                    rotation = @("math.cos(query.anim_time * 90 + 70) * 10", "-query.anim_time * 90", "math.sin(query.anim_time * 90 + 90) * 10")
                 }
                 "spike_upper_right" = [ordered]@{
-                    position = @("math.sin(query.anim_time * 90 + 30) * 0.25", "math.sin(query.anim_time * 90 + 30) * 0.35", 0)
+                    position = @("math.sin(query.anim_time * 90 + 30) * 0.25 + math.sin(query.anim_time * 45 + 50) * 0.09", "math.sin(query.anim_time * 90 + 30) * 0.35 + math.sin(query.anim_time * 112.5 + 127) * 0.12", 0)
                     rotation = @(0, 0, "math.sin(query.anim_time * 90 + 30) * 3.5")
                 }
                 "spike_mid_right" = [ordered]@{
-                    position = @("math.sin(query.anim_time * 90 + 100) * 0.3", "math.cos(query.anim_time * 90 + 100) * 0.25", 0)
+                    position = @("math.sin(query.anim_time * 90 + 100) * 0.3 + math.sin(query.anim_time * 22.5 + 204) * 0.10", "math.cos(query.anim_time * 90 + 100) * 0.25 + math.sin(query.anim_time * 67.5 + 281) * 0.09", 0)
                     rotation = @(0, 0, "math.cos(query.anim_time * 90 + 100) * 4")
                 }
                 "drift_lower_right" = [ordered]@{
-                    position = @("math.cos(query.anim_time * 90 + 170) * 0.3", "math.sin(query.anim_time * 90 + 170) * 0.4", 0)
+                    position = @("math.cos(query.anim_time * 90 + 170) * 0.3 + math.sin(query.anim_time * 45 + 358) * 0.10", "math.sin(query.anim_time * 90 + 170) * 0.4 + math.sin(query.anim_time * 112.5 + 75) * 0.14", 0)
                     rotation = @(0, 0, "math.sin(query.anim_time * 90 + 170) * 5")
                 }
                 "wisp_top_arc" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 130) * 0.45", 0)
+                    position = @(0, "math.sin(query.anim_time * 90 + 130) * 0.45 + math.sin(query.anim_time * 22.5 + 152) * 0.16", 0)
                     rotation = @(0, 0, "math.sin(query.anim_time * 90 + 130) * 4")
                 }
                 "wisp_inner_arc" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 210) * 0.4", 0)
+                    position = @(0, "math.sin(query.anim_time * 90 + 210) * 0.4 + math.sin(query.anim_time * 67.5 + 229) * 0.14", 0)
                     rotation = @(0, 0, "math.cos(query.anim_time * 90 + 210) * 4.5")
                 }
                 "wisp_outer_left" = [ordered]@{
-                    position = @("math.sin(query.anim_time * 90 + 280) * 0.25", "math.cos(query.anim_time * 90 + 280) * 0.45", 0)
+                    position = @("math.sin(query.anim_time * 90 + 280) * 0.25 + math.sin(query.anim_time * 45 + 306) * 0.09", "math.cos(query.anim_time * 90 + 280) * 0.45 + math.sin(query.anim_time * 112.5 + 23) * 0.16", 0)
                     rotation = @(0, 0, "math.sin(query.anim_time * 90 + 280) * 5")
                 }
                 "tip_blade" = [ordered]@{
-                    position = @(0, "math.sin(query.anim_time * 90 + 320) * 0.22", 0)
+                    position = @(0, "math.sin(query.anim_time * 90 + 320) * 0.22 + math.sin(query.anim_time * 22.5 + 100) * 0.08", 0)
                     rotation = @(0, 0, "math.sin(query.anim_time * 90 + 320) * 2")
                 }
             }
@@ -397,204 +344,221 @@ $animDoc = [ordered]@{
     }
 }
 
-$animPath = Join-Path $animDir "white_scythe_07.animation.json"
-$animJson = $animDoc | ConvertTo-Json -Depth 12
-[System.IO.File]::WriteAllText($animPath, $animJson, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote animations: $animPath"
 
-# ------------------------------------------------------------------
-# 5. Item display model (builtin/entity + display transforms)
-# ------------------------------------------------------------------
-$itemModelDoc = [ordered]@{
-    parent  = "builtin/entity"
-    display = $bb.display
+# Tier 1 is one solid piece: only the two crystals nearest the point stir, and only they can leave the blade
+$still = @(0, 0, 0); $full = @(1, 1, 1)
+$pulse = [ordered]@{ scale = [ordered]@{ "0.0" = $full; "0.3" = @(1.15, 1.15, 1.15); "0.6" = $full } }
+$grow  = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.28" = @(1.15, 1.15, 1.15); "0.4" = $full } }
+$animDormant = [ordered]@{
+    format_version = "1.8.0"
+    animations = [ordered]@{
+        "idle" = [ordered]@{ loop = $true; animation_length = 16.0; bones = [ordered]@{
+            "hero_cube_4_lower" = [ordered]@{ position = @(0, "math.sin(query.anim_time * 90) * 0.12", 0) }
+            "hero_cube_5_tip"   = [ordered]@{ position = @(0, "math.sin(query.anim_time * 67.5 + 90) * 0.15", 0) }
+        } }
+        "skill_slash" = [ordered]@{ loop = $false; animation_length = 0.45; bones = [ordered]@{
+            "hero_cube_4_lower" = [ordered]@{ rotation = [ordered]@{ "0.0" = $still; "0.2" = @(0, 180, 0); "0.45" = @(0, 360, 0) } }
+            "hero_cube_5_tip"   = [ordered]@{ rotation = [ordered]@{ "0.0" = $still; "0.2" = @(0, -180, 0); "0.45" = @(0, -360, 0) } }
+        } }
+        "skill_judgment" = [ordered]@{ loop = $false; animation_length = 0.6; bones = [ordered]@{ "hero_cube_4_lower" = $pulse; "hero_cube_5_tip" = $pulse } }
+        "crystal_reform" = [ordered]@{ loop = $false; animation_length = 0.4; bones = [ordered]@{ "hero_cube_4_lower" = $grow; "hero_cube_5_tip" = $grow } }
+        "parry_stance" = [ordered]@{ loop = $false; animation_length = 0.45; bones = [ordered]@{ "root" = $animDoc.animations["parry_stance"].bones["root"] } }
+    }
 }
-$itemModelPath = Join-Path $modelDir "white_scythe.json"
-$itemModelJson = $itemModelDoc | ConvertTo-Json -Depth 8
-[System.IO.File]::WriteAllText($itemModelPath, $itemModelJson, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote item display model: $itemModelPath"
+
+# Tier 3 keeps every Design #7 animation and adds its own bones to each of them
+$animTranscendent = [ordered]@{ format_version = "1.8.0"; animations = [ordered]@{} }
+foreach ($name in $animDoc.animations.Keys) {
+    $src = $animDoc.animations[$name]
+    $copy = [ordered]@{ loop = $src.loop; animation_length = $src.animation_length; bones = [ordered]@{} }
+    foreach ($b in $src.bones.Keys) { $copy.bones[$b] = $src.bones[$b] }
+    $animTranscendent.animations[$name] = $copy
+}
+$idle = $animTranscendent.animations["idle"].bones
+$idle["transcendent_halo"] = [ordered]@{
+    position = @(0, "math.sin(query.anim_time * 67.5 + 70) * 0.3", 0)
+    rotation = @("math.sin(query.anim_time * 45) * 6", "math.sin(query.anim_time * 67.5 + 50) * 6", "query.anim_time * 45")
+}
+$idle["transcendent_wing_arc"] = [ordered]@{
+    position = @(0, "math.sin(query.anim_time * 90 + 40) * 0.42 + math.sin(query.anim_time * 22.5 + 61) * 0.2", 0)
+    rotation = @(0, "math.sin(query.anim_time * 45 + 47) * 5", "math.sin(query.anim_time * 67.5 + 40) * 3")
+}
+$idle["transcendent_core"] = [ordered]@{
+    position = @("math.sin(query.anim_time * 45 + 200) * 0.2", "math.sin(query.anim_time * 112.5) * 0.45", 0)
+    rotation = @("query.anim_time * 45", "query.anim_time * 90", "math.sin(query.anim_time * 90) * 15")
+}
+$idle["transcendent_fins"] = [ordered]@{ position = @(0, "math.sin(query.anim_time * 90 + 320) * 0.22 + math.sin(query.anim_time * 22.5 + 100) * 0.08", 0) }
+
+$slash = $animTranscendent.animations["skill_slash"].bones
+$slash["transcendent_halo"] = [ordered]@{
+    rotation = [ordered]@{ "0.0" = $still; "0.25" = @(0, 0, 220); "0.55" = @(0, 0, 360) }
+    scale    = [ordered]@{ "0.0" = $full; "0.2" = @(1.2, 1.2, 1.2); "0.55" = $full }
+}
+$slash["transcendent_core"] = [ordered]@{ scale = [ordered]@{ "0.0" = $full; "0.2" = @(1.35, 1.35, 1.35); "0.55" = $full } }
+$slash["transcendent_wing_arc"] = [ordered]@{ position = [ordered]@{ "0.0" = $still; "0.22" = @(0, 1.1, 0); "0.55" = $still } }
+$slash["transcendent_fins"] = [ordered]@{ position = $slash["tip_blade"].position }
+$judgment = $animTranscendent.animations["skill_judgment"].bones
+$judgment["transcendent_halo"] = [ordered]@{
+    rotation = [ordered]@{ "0.0" = $still; "0.55" = @(0, 0, 540); "1.1" = @(0, 0, 720) }
+    scale    = [ordered]@{ "0.0" = $full; "0.45" = @(1.4, 1.4, 1.4); "1.1" = $full }
+}
+$judgment["transcendent_wing_arc"] = [ordered]@{
+    position = [ordered]@{ "0.0" = $still; "0.35" = @(0, 3.2, 0); "0.75" = @(0, 3.6, 0); "1.1" = $still }
+    scale    = [ordered]@{ "0.0" = $full; "0.45" = @(1.22, 1.22, 1.22); "1.1" = $full }
+}
+$judgment["transcendent_core"] = [ordered]@{
+    rotation = [ordered]@{ "0.0" = $still; "0.55" = @(180, 540, 180); "1.1" = @(360, 1080, 360) }
+    scale    = [ordered]@{ "0.0" = $full; "0.45" = @(1.55, 1.55, 1.55); "1.1" = $full }
+}
+$reform = $animTranscendent.animations["crystal_reform"].bones
+$reform["transcendent_core"] = [ordered]@{ scale = [ordered]@{ "0.0" = $full; "0.2" = @(1.3, 1.3, 1.3); "0.45" = $full } }
+$parry = $animTranscendent.animations["parry_stance"].bones
+$parry["transcendent_halo"] = [ordered]@{
+    rotation = [ordered]@{ "0.0" = $still; "0.45" = @(0, 0, 360) }
+    scale    = [ordered]@{ "0.0" = $full; "0.1" = @(1.25, 1.25, 1.25); "0.45" = $full }
+}
 
 # ------------------------------------------------------------------
-# 6. Blockbench GeckoLib .bbmodel (for preview & playing animations in Blockbench)
+# Writers
 # ------------------------------------------------------------------
-$pngBytes = [System.IO.File]::ReadAllBytes($dstPng)
-$pngB64   = "data:image/png;base64," + [System.Convert]::ToBase64String($pngBytes)
+# Blockbench face -> Bedrock face: Bedrock mirrors X
+$faceMap = [ordered]@{ north = "north"; east = "west"; south = "south"; west = "east"; up = "up"; down = "down" }
 
-$bbElements = New-Object System.Collections.ArrayList
-$bbGroups   = New-Object System.Collections.ArrayList
-$rootChildIds = New-Object System.Collections.ArrayList
+function Convert-Point($p) { return @((Round4 (-$p[0])), (Round4 $p[1]), (Round4 $p[2])) }
 
-foreach ($g in $bb.outliner) {
-    $isShaft = ($g.name -eq "shaft_and_collars")
-    $gUuid = $g.uuid
-    [void]$rootChildIds.Add($gUuid)
-    $childIds = New-Object System.Collections.ArrayList
-
-    foreach ($cid in $g.children) {
-        $e = $elemByUuid[$cid]
-        [void]$childIds.Add($e.uuid)
-
-        $facesObj = [ordered]@{}
-        foreach ($fn in @("north", "east", "south", "west", "up", "down")) {
-            $fd = $e.faces.$fn
-            $u1 = [double]$fd.uv[0]; $v1 = [double]$fd.uv[1]; $u2 = [double]$fd.uv[2]; $v2 = [double]$fd.uv[3]
-            if ($isShaft -and $u1 -eq 0 -and $v1 -eq 0 -and $u2 -eq 16 -and $v2 -eq 16) {
-                $v1 = 32; $v2 = 48
+function Write-Geo([string]$name, $tierBones) {
+    $bones = New-Object System.Collections.ArrayList
+    # GeoItemRenderer translates by (0.5, 0.51, 0.5); WhiteScytheRenderer takes the 0.51 back so the root sits at (0, 0, 0)
+    [void]$bones.Add([ordered]@{ name = "root"; pivot = @(0, 0, 0) })
+    foreach ($b in $tierBones) {
+        $cubes = New-Object System.Collections.ArrayList
+        foreach ($c in $b.cubes) {
+            $uv = [ordered]@{}
+            foreach ($f in $faceMap.Keys) { $uv[$faceMap[$f]] = [ordered]@{ uv = @($c.tile[0], $c.tile[1]); uv_size = @(16, 16) } }
+            $cube = [ordered]@{
+                origin = @((Round4 (-$c.to[0])), (Round4 $c.from[1]), (Round4 $c.from[2]))
+                size   = @((Round4 ($c.to[0] - $c.from[0])), (Round4 ($c.to[1] - $c.from[1])), (Round4 ($c.to[2] - $c.from[2])))
+                uv     = $uv
             }
-            $facesObj[$fn] = [ordered]@{
-                uv      = @($u1, $v1, $u2, $v2)
-                texture = 0
+            $r = $c.rotation
+            if ($r[0] -ne 0 -or $r[1] -ne 0 -or $r[2] -ne 0) {
+                $cube["pivot"]    = Convert-Point $c.origin
+                $cube["rotation"] = @((Round4 (-$r[0])), (Round4 (-$r[1])), (Round4 $r[2]))
             }
+            [void]$cubes.Add($cube)
         }
-
-        $elObj = [ordered]@{
-            name    = $e.name
-            box_uv  = $false
-            rescale = $false
-            locked  = $false
-            from    = @( (Round4([double]$e.from[0] - 8.0)), (Round4([double]$e.from[1])), (Round4([double]$e.from[2] - 8.0)) )
-            to      = @( (Round4([double]$e.to[0] - 8.0)),   (Round4([double]$e.to[1])),   (Round4([double]$e.to[2] - 8.0)) )
-            autouv  = 0
-            color   = $e.color
-            origin  = @( (Round4([double]$e.origin[0] - 8.0)), (Round4([double]$e.origin[1])), (Round4([double]$e.origin[2] - 8.0)) )
-            faces   = $facesObj
-            type    = "cube"
-            uuid    = $e.uuid
-        }
-        if ($null -ne $e.rotation) {
-            $elObj["rotation"] = $e.rotation
-        }
-        [void]$bbElements.Add($elObj)
+        $bone = [ordered]@{ name = $b.name; parent = $b.parent; pivot = (Convert-Point $b.pivot) }
+        if ($cubes.Count -gt 0) { $bone["cubes"] = $cubes }
+        [void]$bones.Add($bone)
     }
-
-    [void]$bbGroups.Add([ordered]@{
-        name        = $g.name
-        origin      = @( (Round4([double]$g.origin[0] - 8.0)), (Round4([double]$g.origin[1])), (Round4([double]$g.origin[2] - 8.0)) )
-        color       = 0
-        uuid        = $gUuid
-        export      = $true
-        mirror_uv   = $false
-        isOpen      = $false
-        locked      = $false
-        visibility  = $true
-        autouv      = 0
-        children    = $childIds
-    })
+    Write-Json (Join-Path $geoDir "$name.geo.json") ([ordered]@{
+        format_version = "1.12.0"
+        "minecraft:geometry" = @(
+            [ordered]@{
+                description = [ordered]@{
+                    identifier            = "geometry.$name"
+                    texture_width         = 64
+                    texture_height        = 64
+                    visible_bounds_width  = 4
+                    visible_bounds_height = 4
+                    visible_bounds_offset = @(0, 1.0, 0)
+                }
+                bones = $bones
+            }
+        )
+    }) 12
 }
 
-# Build Blockbench animator entries for idle animation (keyframe preview)
-$idleAnimators = [ordered]@{}
-foreach ($g in $bbGroups) {
-    $gn = $g.name
-    if ($animDoc.animations.idle.bones.Contains($gn)) {
-        $bAnim = $animDoc.animations.idle.bones[$gn]
-        $kfs = New-Object System.Collections.ArrayList
-        if ($bAnim.Contains("position")) {
-            [void]$kfs.Add([ordered]@{
-                channel       = "position"
-                data_points   = @( [ordered]@{ x = "$($bAnim.position[0])"; y = "$($bAnim.position[1])"; z = "$($bAnim.position[2])" } )
-                uuid          = [guid]::NewGuid().ToString()
-                time          = 0
-                color         = -1
-                interpolation = "linear"
-            })
+# Blockbench GeckoLib project, for looking at the model and playing the idle loop
+function Write-BlockbenchPreview([string]$name, $tierBones, $anim) {
+    $elements = New-Object System.Collections.ArrayList
+    $groups = [ordered]@{}
+    $top = New-Object System.Collections.ArrayList
+    $animators = [ordered]@{}
+    foreach ($b in $tierBones) {
+        $children = New-Object System.Collections.ArrayList
+        foreach ($c in $b.cubes) {
+            [void]$children.Add($c.uuid)
+            $faces = [ordered]@{}
+            foreach ($f in $faceMap.Keys) { $faces[$f] = [ordered]@{ uv = @($c.tile[0], $c.tile[1], ($c.tile[0] + 16), ($c.tile[1] + 16)); texture = 0 } }
+            $el = [ordered]@{
+                name = $c.name; box_uv = $false; rescale = $false; locked = $false
+                from = @($c.from | ForEach-Object { Round4 $_ })
+                to = @($c.to | ForEach-Object { Round4 $_ })
+                autouv = 0; color = $c.color
+                origin = @($c.origin | ForEach-Object { Round4 $_ })
+                faces = $faces; type = "cube"; uuid = $c.uuid
+            }
+            if ($c.hasRotation) { $el["rotation"] = $c.rotation }
+            [void]$elements.Add($el)
         }
-        if ($bAnim.Contains("rotation")) {
-            [void]$kfs.Add([ordered]@{
-                channel       = "rotation"
-                data_points   = @( [ordered]@{ x = "$($bAnim.rotation[0])"; y = "$($bAnim.rotation[1])"; z = "$($bAnim.rotation[2])" } )
-                uuid          = [guid]::NewGuid().ToString()
-                time          = 0
-                color         = -1
-                interpolation = "linear"
-            })
+        $group = [ordered]@{
+            name = $b.name; origin = @($b.pivot | ForEach-Object { Round4 $_ }); color = 0; uuid = $b.uuid
+            export = $true; mirror_uv = $false; isOpen = $false; locked = $false; visibility = $true; autouv = 0; children = $children
         }
-        $idleAnimators[$g.uuid] = [ordered]@{
-            name      = $gn
-            type      = "bone"
-            keyframes = $kfs
+        $groups[$b.name] = $group
+        if ($b.parent -eq "root") { [void]$top.Add($group) } else { [void]$groups[$b.parent].children.Add($group) }
+
+        if ($anim.animations.idle.bones.Contains($b.name)) {
+            $channels = $anim.animations.idle.bones[$b.name]
+            $keys = New-Object System.Collections.ArrayList
+            foreach ($ch in @("position", "rotation", "scale")) {
+                if ($channels.Contains($ch)) {
+                    [void]$keys.Add([ordered]@{
+                        channel = $ch
+                        data_points = @([ordered]@{ x = "$($channels[$ch][0])"; y = "$($channels[$ch][1])"; z = "$($channels[$ch][2])" })
+                        uuid = (New-StableId "$name/$($b.name)/$ch"); time = 0; color = -1; interpolation = "linear"
+                    })
+                }
+            }
+            $animators[$b.uuid] = [ordered]@{ name = $b.name; type = "bone"; keyframes = $keys }
         }
     }
+    $png = "data:image/png;base64," + [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Join-Path $texDir "$name.png")))
+    Write-Json (Join-Path $bbOutDir ($name + "_geckolib.bbmodel")) ([ordered]@{
+        meta = [ordered]@{ format_version = "4.10"; model_format = "geckolib_model"; box_uv = $false }
+        name = $name
+        model_identifier = "geometry.$name"
+        visible_box = @(4, 4, 0)
+        variable_placeholders = ""
+        variable_placeholder_buttons = @()
+        timeline_setups = @()
+        unhandled_root_fields = @{}
+        resolution = [ordered]@{ width = 64; height = 64 }
+        elements = $elements
+        outliner = @(
+            [ordered]@{
+                name = "root"; origin = @(0, 0, 0); color = 0; uuid = "00000000-0000-4000-8000-000000000001"
+                export = $true; mirror_uv = $false; isOpen = $true; locked = $false; visibility = $true; autouv = 0; children = $top
+            }
+        )
+        textures = @(
+            [ordered]@{
+                path = "$name.png"; name = "$name.png"; folder = "item"; namespace = "white_scythe"; id = "0"
+                width = 64; height = 64; uv_width = 64; uv_height = 64
+                particle = $true; use_as_default = $true; layers_enabled = $false; sync_to_project = ""
+                render_mode = "default"; render_sides = "auto"; frame_time = 1; frame_order_type = "loop"; frame_order = ""
+                frame_interpolate = $false; visible = $true; internal = $true; saved = $true
+                uuid = "00000000-0000-4000-8000-000000000002"; source = $png
+            }
+        )
+        display = $bb.display
+        animations = @(
+            [ordered]@{
+                uuid = "00000000-0000-4000-8000-000000000010"; name = "idle"; loop = "loop"; override = $false
+                length = $anim.animations.idle.animation_length; snapping = 24; selected = $true
+                anim_time_update = ""; blend_weight = ""; start_delay = ""; loop_delay = ""; animators = $animators
+            }
+        )
+    }) 20
 }
 
-$geoBbDoc = [ordered]@{
-    meta = [ordered]@{
-        format_version = "4.10"
-        model_format   = "geckolib_model"
-        box_uv         = $false
-    }
-    name                  = "white_scythe_07"
-    model_identifier      = "geometry.white_scythe_07"
-    visible_box           = @(4, 4, 0)
-    variable_placeholders = ""
-    variable_placeholder_buttons = @()
-    timeline_setups       = @()
-    unhandled_root_fields = @{}
-    resolution            = [ordered]@{ width = 64; height = 64 }
-    elements              = $bbElements
-    outliner              = @(
-        [ordered]@{
-            name       = "root"
-            origin     = @(0, 0, 0)
-            color      = 0
-            uuid       = "00000000-0000-4000-8000-000000000001"
-            export     = $true
-            mirror_uv  = $false
-            isOpen     = $true
-            locked     = $false
-            visibility = $true
-            autouv     = 0
-            children   = $bbGroups
-        }
-    )
-    textures = @(
-        [ordered]@{
-            path          = "white_scythe_07.png"
-            name          = "white_scythe_07.png"
-            folder        = "item"
-            namespace     = "white_scythe"
-            id            = "0"
-            width         = 64
-            height        = 64
-            uv_width      = 64
-            uv_height     = 64
-            particle      = $true
-            use_as_default = $true
-            layers_enabled = $false
-            sync_to_project = ""
-            render_mode   = "default"
-            render_sides  = "auto"
-            frame_time    = 1
-            frame_order_type = "loop"
-            frame_order   = ""
-            frame_interpolate = $false
-            visible       = $true
-            internal      = $true
-            saved         = $true
-            uuid          = "00000000-0000-4000-8000-000000000002"
-            source        = $pngB64
-        }
-    )
-    display    = $bb.display
-    animations = @(
-        [ordered]@{
-            uuid      = "00000000-0000-4000-8000-000000000010"
-            name      = "idle"
-            loop      = "loop"
-            override  = $false
-            length    = 4.0
-            snapping  = 24
-            selected  = $true
-            anim_time_update = ""
-            blend_weight = ""
-            start_delay  = ""
-            loop_delay   = ""
-            animators = $idleAnimators
-        }
-    )
+foreach ($tier in @(
+        @{ name = "white_scythe_dormant"; item = "white_scythe_dormant"; bones = $dormant; anim = $animDormant },
+        @{ name = "white_scythe_07"; item = "white_scythe_awakened"; bones = $bones07; anim = $animDoc },
+        @{ name = "white_scythe_transcendent"; item = "white_scythe"; bones = $transcendent; anim = $animTranscendent })) {
+    Write-Geo $tier.name $tier.bones
+    Write-Json (Join-Path $animDir "$($tier.name).animation.json") $tier.anim 12
+    Write-Json (Join-Path $modelDir "$($tier.item).json") ([ordered]@{ parent = "builtin/entity"; display = $bb.display }) 8
+    Write-BlockbenchPreview $tier.name $tier.bones $tier.anim
 }
-
-$geoBbPath = Join-Path $bbOutDir "white_scythe_07_geckolib.bbmodel"
-$geoBbJson = $geoBbDoc | ConvertTo-Json -Depth 15
-[System.IO.File]::WriteAllText($geoBbPath, $geoBbJson, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "Wrote Blockbench GeckoLib model: $geoBbPath"

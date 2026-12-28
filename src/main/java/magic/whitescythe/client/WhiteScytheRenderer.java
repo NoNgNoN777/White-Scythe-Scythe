@@ -3,6 +3,7 @@ package magic.whitescythe.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import magic.whitescythe.WhiteScytheCore;
+import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;
@@ -13,14 +14,17 @@ import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
- * GeckoLib item renderer for the Crystalline Air-Forged White Scythe.
- * - Uses AutoGlowingGeoLayer with white_scythe_07_glowmask.png for dark glow & Iris Shaders Bloom.
+ * GeckoLib item renderer for the White Scythe; every tier has its own model and texture.
+ * - Awakened and Transcendent use AutoGlowingGeoLayer with their _glowmask.png for dark glow & Iris Shaders Bloom.
+ *   The Dormant blade is sealed: it has no glowmask and takes normal light.
  * - Dynamically hides detached crystal cubes on the blade while they are spent in the Judgment Mark combo.
  */
 public class WhiteScytheRenderer extends GeoItemRenderer<WhiteScytheItem> {
-    public WhiteScytheRenderer() {
-        super(new WhiteScytheModel());
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+    public WhiteScytheRenderer(ScytheTier tier) {
+        super(new WhiteScytheModel(tier));
+        if (tier != ScytheTier.DORMANT) {
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        }
     }
 
     @Override

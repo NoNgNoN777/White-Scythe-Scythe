@@ -3,6 +3,7 @@ package magic.whitescythe.combat;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -17,14 +18,14 @@ public final class SkillTargeting {
     private SkillTargeting() {}
 
     /**
-     * Skills never touch the wielder, allies, villagers, owned pets, or players the wielder may not fight (PvP off).
+     * Skills never touch the wielder, allies, villagers, armor stands, owned pets, or players the wielder may not fight (PvP off).
      * A plain swing is not affected by this.
      */
     public static boolean canAffect(Player owner, LivingEntity target) {
         if (target == owner || !target.isAlive() || target.isSpectator() || target.isAlliedTo(owner)) {
             return false;
         }
-        if (target instanceof AbstractVillager) {
+        if (target instanceof AbstractVillager || target instanceof ArmorStand) {
             return false;
         }
         if (target instanceof OwnableEntity pet && pet.getOwnerUUID() != null) {

@@ -93,6 +93,7 @@
 ## สถานะการดำเนินงาน
 - [x] แยกบรานช์ `feat/3tier-models-and-review-fixes` จาก `main`
 - [x] จัดทำภาพคอนเซ็ปต์ 3 ขั้นและเอกสารแผนงาน (`docs/PLAN_V1_2_0.md`)
-- [ ] ลงมือแก้ **Part A** (บั๊กรีวิวทั้งหมด)
-- [ ] ลงมือทำ **Part B** (โมเดล GeckoLib แยก 3 ขั้น)
-- [ ] บิลด์ `./gradlew build` + ตรวจ JAR/JSON และเทสในเกมจริงก่อน merge เข้า `main`
+- [x] ลงมือแก้ **Part A** (บั๊กรีวิวทั้งหมด) — ส่วนใหญ่เข้า `main` ไปแล้วใน v1.1.1 รอบนี้เพิ่มการกรอง `ArmorStand` · A1 ใช้แค่แท็ก `swords` เพราะ `enchantable/durability` และ `enchantable/vanishing` ของเกมรวม `#minecraft:swords` อยู่แล้ว
+- [x] ลงมือทำ **Part B** (โมเดล GeckoLib แยก 3 ขั้น + Orbital Judgment + Judgment Domain)
+- [x] บิลด์ `./gradlew build` + ตรวจ JAR/JSON
+- [ ] เทสในเกมจริงก่อน merge เข้า `main`

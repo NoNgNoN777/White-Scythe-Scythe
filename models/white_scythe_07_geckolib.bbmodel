@@ -8399,7 +8399,7 @@
                            "name":  "idle",
                            "loop":  "loop",
                            "override":  false,
-                           "length":  4,
+                           "length":  16,
                            "snapping":  24,
                            "selected":  true,
                            "anim_time_update":  "",
@@ -8416,11 +8416,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90) * 0.45",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90) * 0.45 + math.sin(query.anim_time * 67.5 + 77) * 0.16",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "e3f4612f-e5aa-40b7-8ee2-3eaa9c251db8",
+                                                                                                                "uuid":  "3db5bfa7-fa0f-a52d-0480-623038b6cee0",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8434,7 +8434,7 @@
                                                                                                                                         "z":  "math.cos(query.anim_time * 90) * 5"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "a8bc4c2c-c131-458f-9e3c-e0530bfc1c13",
+                                                                                                                "uuid":  "317069f5-1986-a338-4bb3-17a5287718cf",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8449,12 +8449,12 @@
                                                                                                                 "channel":  "position",
                                                                                                                 "data_points":  [
                                                                                                                                     {
-                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 150) * 0.2",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 260) * 0.5",
+                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 150) * 0.2 + math.sin(query.anim_time * 22.5 + 256) * 0.07",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 260) * 0.5 + math.sin(query.anim_time * 67.5 + 333) * 0.17",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "8088f32f-6d76-459f-838f-8860bd7aa15e",
+                                                                                                                "uuid":  "9799fb36-fdb1-4978-e47e-66f52331cdaf",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8464,11 +8464,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "math.cos(query.anim_time * 90 + 70) * 10",
-                                                                                                                                        "y":  "-query.anim_time * 85",
+                                                                                                                                        "y":  "-query.anim_time * 90",
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 90) * 10"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "9fa09dbb-cff9-4e99-9aa3-fdd1c2c57120",
+                                                                                                                "uuid":  "f67d315b-7eff-49f4-ad71-505ca21e9bc6",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8484,11 +8484,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 55) * 0.55",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 55) * 0.55 + math.sin(query.anim_time * 45 + 154) * 0.19",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "249664e0-a057-4566-87aa-244b58ca7f27",
+                                                                                                                "uuid":  "8e5888bf-042a-5544-d12b-e672d8cc808b",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8498,11 +8498,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "math.cos(query.anim_time * 90 + 40) * 7",
-                                                                                                                                        "y":  "-query.anim_time * 55",
+                                                                                                                                        "y":  "-query.anim_time * 45",
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 30) * 6"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "f05e73f4-f74c-4d95-b9a1-3fc77601250e",
+                                                                                                                "uuid":  "a8ae171b-c58d-2a56-a4ba-f3b422853fad",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8517,12 +8517,12 @@
                                                                                                                 "channel":  "position",
                                                                                                                 "data_points":  [
                                                                                                                                     {
-                                                                                                                                        "x":  "math.cos(query.anim_time * 90 + 45) * 0.25",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 80) * 0.65",
+                                                                                                                                        "x":  "math.cos(query.anim_time * 90 + 45) * 0.25 + math.sin(query.anim_time * 45 + 102) * 0.09",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 80) * 0.65 + math.sin(query.anim_time * 112.5 + 179) * 0.23",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "ff9315d2-d02c-4b86-ae17-ee63bddb892f",
+                                                                                                                "uuid":  "81684d08-34d5-1304-ce02-274f717e40a6",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8532,11 +8532,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "math.sin(query.anim_time * 90) * 12",
-                                                                                                                                        "y":  "query.anim_time * 80",
+                                                                                                                                        "y":  "query.anim_time * 90",
                                                                                                                                         "z":  "math.cos(query.anim_time * 90) * 10"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "85e657a9-0a69-45ab-9305-76a618e14928",
+                                                                                                                "uuid":  "55f3fcef-fe75-e91d-686a-eb4c59e65810",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8552,11 +8552,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 110) * 0.6",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 110) * 0.6 + math.sin(query.anim_time * 112.5 + 231) * 0.21",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "d565cefe-ce9a-4ab1-af8d-9ea8205cfb3d",
+                                                                                                                "uuid":  "c72ed23f-c3c4-0c97-e9c5-accfc750183e",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8566,11 +8566,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "math.sin(query.anim_time * 90 + 90) * 8",
-                                                                                                                                        "y":  "query.anim_time * 65",
+                                                                                                                                        "y":  "query.anim_time * 67.5",
                                                                                                                                         "z":  "math.cos(query.anim_time * 90 + 60) * 7"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "a800da2a-23c4-49ca-b4a3-ae796d9be6c3",
+                                                                                                                "uuid":  "3be17a25-cdc1-05d0-ff3e-5710aac3c504",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8586,11 +8586,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 165) * 0.65",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 165) * 0.65 + math.sin(query.anim_time * 22.5 + 308) * 0.23",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "2bc4e8ba-d635-447b-8423-57cf1ffe7159",
+                                                                                                                "uuid":  "5fa5c8e6-2160-28fd-1f32-761100ef92c7",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8600,11 +8600,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "math.cos(query.anim_time * 90 + 140) * 9",
-                                                                                                                                        "y":  "-query.anim_time * 75",
+                                                                                                                                        "y":  "-query.anim_time * 67.5",
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 120) * 8"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "75dfc12f-c783-422d-9443-a3b035c32af9",
+                                                                                                                "uuid":  "07ab3bc2-356d-36af-9c0f-d357335ea5c7",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8620,11 +8620,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 220) * 0.7",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 220) * 0.7 + math.sin(query.anim_time * 67.5 + 25) * 0.24",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "6d1512b9-b76c-4413-9021-8f4e6701e7ee",
+                                                                                                                "uuid":  "944d7d3d-6863-27aa-5262-4700d7d637b6",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8638,7 +8638,7 @@
                                                                                                                                         "z":  "math.cos(query.anim_time * 90 + 180) * 9"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "164f30a6-43fc-411b-860d-9b3201dbe7af",
+                                                                                                                "uuid":  "0a1fb4ec-dca8-48b8-b37d-43ec37493539",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8653,12 +8653,12 @@
                                                                                                                 "channel":  "position",
                                                                                                                 "data_points":  [
                                                                                                                                     {
-                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 30) * 0.25",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 30) * 0.35",
+                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 30) * 0.25 + math.sin(query.anim_time * 45 + 50) * 0.09",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 30) * 0.35 + math.sin(query.anim_time * 112.5 + 127) * 0.12",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "d4cac994-1d98-4ab3-8bd8-aae59201df85",
+                                                                                                                "uuid":  "40cc0b12-fe12-7062-6b6e-04ca4c92215f",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8672,7 +8672,7 @@
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 30) * 3.5"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "62b2bf6d-5ba8-4fbc-a5c3-40fb15df9eb0",
+                                                                                                                "uuid":  "dbd168c3-98b3-f1c9-cbdb-1ab8c8cbdd50",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8687,12 +8687,12 @@
                                                                                                                 "channel":  "position",
                                                                                                                 "data_points":  [
                                                                                                                                     {
-                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 100) * 0.3",
-                                                                                                                                        "y":  "math.cos(query.anim_time * 90 + 100) * 0.25",
+                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 100) * 0.3 + math.sin(query.anim_time * 22.5 + 204) * 0.10",
+                                                                                                                                        "y":  "math.cos(query.anim_time * 90 + 100) * 0.25 + math.sin(query.anim_time * 67.5 + 281) * 0.09",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "d24c46d0-59f9-440d-aa1c-c7b3ed79e1af",
+                                                                                                                "uuid":  "7eb0f91e-56b9-60c5-5568-89dd84d65b66",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8706,7 +8706,7 @@
                                                                                                                                         "z":  "math.cos(query.anim_time * 90 + 100) * 4"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "6285b174-78dd-4b92-b6c6-7f30949f2555",
+                                                                                                                "uuid":  "5f00ba77-cb05-7e83-7e25-b665945196fc",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8721,12 +8721,12 @@
                                                                                                                 "channel":  "position",
                                                                                                                 "data_points":  [
                                                                                                                                     {
-                                                                                                                                        "x":  "math.cos(query.anim_time * 90 + 170) * 0.3",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 170) * 0.4",
+                                                                                                                                        "x":  "math.cos(query.anim_time * 90 + 170) * 0.3 + math.sin(query.anim_time * 45 + 358) * 0.10",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 170) * 0.4 + math.sin(query.anim_time * 112.5 + 75) * 0.14",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "d8c0f672-39dc-456e-b970-73bcd4e097cd",
+                                                                                                                "uuid":  "e58cb2a7-fabf-1ccf-e807-e75559d1ba00",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8740,7 +8740,7 @@
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 170) * 5"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "186039b6-12f3-413b-9942-230d99793380",
+                                                                                                                "uuid":  "33bf2814-8012-b859-0b99-aa0117a616ab",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8756,11 +8756,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 130) * 0.45",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 130) * 0.45 + math.sin(query.anim_time * 22.5 + 152) * 0.16",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "745dc0ac-36c8-4a9b-9e41-a4033b729d64",
+                                                                                                                "uuid":  "283bb2ca-616a-c24b-f190-eba594648022",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8774,7 +8774,7 @@
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 130) * 4"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "5f74d6dc-9da6-4d6b-a75c-416a745da22e",
+                                                                                                                "uuid":  "4f3fc12b-0ab5-9ce9-678f-3fa254eb3c0f",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8790,11 +8790,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 210) * 0.4",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 210) * 0.4 + math.sin(query.anim_time * 67.5 + 229) * 0.14",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "bfab13f8-195c-4919-a8c7-90e9d3465c96",
+                                                                                                                "uuid":  "dd6d314e-988a-352a-3d1f-df6f1589dde4",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8808,7 +8808,7 @@
                                                                                                                                         "z":  "math.cos(query.anim_time * 90 + 210) * 4.5"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "537a510b-785e-4774-a1a3-b8e07ce983a2",
+                                                                                                                "uuid":  "be8acd43-16d7-d837-16d6-c3391b2bb7fa",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8823,12 +8823,12 @@
                                                                                                                 "channel":  "position",
                                                                                                                 "data_points":  [
                                                                                                                                     {
-                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 280) * 0.25",
-                                                                                                                                        "y":  "math.cos(query.anim_time * 90 + 280) * 0.45",
+                                                                                                                                        "x":  "math.sin(query.anim_time * 90 + 280) * 0.25 + math.sin(query.anim_time * 45 + 306) * 0.09",
+                                                                                                                                        "y":  "math.cos(query.anim_time * 90 + 280) * 0.45 + math.sin(query.anim_time * 112.5 + 23) * 0.16",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "66801209-d984-4305-9547-57a7f39077d5",
+                                                                                                                "uuid":  "7b11ff88-b450-8e28-6746-8a61adf71c46",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8842,7 +8842,7 @@
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 280) * 5"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "edf18696-bbe1-44f0-9999-569f06799a77",
+                                                                                                                "uuid":  "16b72e17-2b17-b82e-065c-6be9d37361c2",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8858,11 +8858,11 @@
                                                                                                                 "data_points":  [
                                                                                                                                     {
                                                                                                                                         "x":  "0",
-                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 320) * 0.22",
+                                                                                                                                        "y":  "math.sin(query.anim_time * 90 + 320) * 0.22 + math.sin(query.anim_time * 22.5 + 100) * 0.08",
                                                                                                                                         "z":  "0"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "1319b255-65b6-445a-a16e-2d5780fe51ac",
+                                                                                                                "uuid":  "a38bd185-0faf-6ea3-9ad4-2855b6cd985e",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"
@@ -8876,7 +8876,7 @@
                                                                                                                                         "z":  "math.sin(query.anim_time * 90 + 320) * 2"
                                                                                                                                     }
                                                                                                                                 ],
-                                                                                                                "uuid":  "4f07a83a-4259-450e-b83d-7e503bf81275",
+                                                                                                                "uuid":  "405078c1-0e7b-162e-4c66-072bc72c7a94",
                                                                                                                 "time":  0,
                                                                                                                 "color":  -1,
                                                                                                                 "interpolation":  "linear"

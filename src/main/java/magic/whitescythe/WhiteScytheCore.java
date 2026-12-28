@@ -3,10 +3,14 @@ package magic.whitescythe;
 import com.mojang.serialization.Codec;
 import magic.whitescythe.client.CrystalPillarRenderer;
 import magic.whitescythe.client.JudgmentCubeRenderer;
+import magic.whitescythe.client.JudgmentDomainRenderer;
+import magic.whitescythe.client.OrbitalCrystalRenderer;
 import magic.whitescythe.combat.ScytheCooldowns;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.entity.CrystalPillarEntity;
 import magic.whitescythe.entity.JudgmentCubeEntity;
+import magic.whitescythe.entity.JudgmentDomainEntity;
+import magic.whitescythe.entity.OrbitalCrystalEntity;
 import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
 import magic.whitescythe.network.ParryRequestPayload;
@@ -132,8 +136,34 @@ public final class WhiteScytheCore {
                             .clientTrackingRange(64)
                             .updateInterval(2)
                             .noSummon()
+                            .noSave()
                             .fireImmune()
                             .build(id("crystal_pillar").toString()));
+
+    // Tied to a wielder who is present right now, so none of these three survive a reload
+    public static final DeferredHolder<EntityType<?>, EntityType<OrbitalCrystalEntity>> ORBITAL_CRYSTAL =
+            ENTITY_TYPES.register("orbital_crystal", () ->
+                    EntityType.Builder.<OrbitalCrystalEntity>of(OrbitalCrystalEntity::new, MobCategory.MISC)
+                            .sized(0.4f, 0.4f)
+                            .clientTrackingRange(8)
+                            .updateInterval(10)
+                            .setShouldReceiveVelocityUpdates(false)
+                            .noSummon()
+                            .noSave()
+                            .fireImmune()
+                            .build(id("orbital_crystal").toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<JudgmentDomainEntity>> JUDGMENT_DOMAIN =
+            ENTITY_TYPES.register("judgment_domain", () ->
+                    EntityType.Builder.<JudgmentDomainEntity>of(JudgmentDomainEntity::new, MobCategory.MISC)
+                            .sized(0.5f, 0.5f)
+                            .clientTrackingRange(10)
+                            .updateInterval(20)
+                            .setShouldReceiveVelocityUpdates(false)
+                            .noSummon()
+                            .noSave()
+                            .fireImmune()
+                            .build(id("judgment_domain").toString()));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WHITE_SCYTHE_TAB =
             CREATIVE_TABS.register("white_scythe_tab", () -> CreativeModeTab.builder()
@@ -178,6 +208,8 @@ public final class WhiteScytheCore {
         public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(JUDGMENT_CUBE.get(), JudgmentCubeRenderer::new);
             event.registerEntityRenderer(CRYSTAL_PILLAR.get(), CrystalPillarRenderer::new);
+            event.registerEntityRenderer(ORBITAL_CRYSTAL.get(), OrbitalCrystalRenderer::new);
+            event.registerEntityRenderer(JUDGMENT_DOMAIN.get(), JudgmentDomainRenderer::new);
         }
     }
 }

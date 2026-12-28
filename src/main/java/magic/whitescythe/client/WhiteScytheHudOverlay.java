@@ -3,6 +3,7 @@ package magic.whitescythe.client;
 import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.combat.ScytheCooldowns;
 import magic.whitescythe.config.WhiteScytheConfig;
+import magic.whitescythe.entity.OrbitalCrystalEntity;
 import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
 import net.minecraft.client.DeltaTracker;
@@ -10,14 +11,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
 
 /**
  * Minimalist HUD above the hotbar rendered only while holding any White Scythe.
  * Displays:
  *  - Crystal indicators (◆ ready / ◇ spent) + combo count (e.g. 9/15)
  *  - Live cooldown / ready status for Parry [V], Crescent Slash [RMB], and Air-Forged Judgment / Recall Burst [S+RMB]
+ *  - Orbital Judgment while its crystals circle the wielder: crystals left, buff and time
  */
 public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
     public static final WhiteScytheHudOverlay INSTANCE = new WhiteScytheHudOverlay();
@@ -100,10 +105,19 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
 
         String row2 = row2Builder.toString();
 
+        // Row 3: Orbital Judgment, only while it lasts
+        List<OrbitalCrystalEntity> orbit = tier.hasOrbitalJudgment ? OrbitalCrystalEntity.orbiting(player) : List.of();
+        Component row3 = orbit.isEmpty() ? null : Component.translatable("hud.white_scythe.orbital",
+                "✦".repeat(orbit.size()),
+                Math.round(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.ORBITAL_DAMAGE_BONUS) * 100.0),
+                Math.round(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.ORBITAL_DAMAGE_REDUCTION) * 100.0),
+                fmtSec(orbit.getFirst().getEndAt() - now));
+        int w3 = row3 == null ? 0 : font.width(row3);
+
         int w1 = font.width(row1);
         int w2 = font.width(row2);
-        int boxW = Math.max(w1, w2) + 12;
-        int boxH = 24;
+        int boxW = Math.max(w3, Math.max(w1, w2)) + 12;
+        int boxH = row3 == null ? 24 : 34;
 
         int cx = gui.guiWidth() / 2;
         // Sit above the action bar message, which itself moves up with extra rows of hearts or armor
@@ -122,6 +136,9 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
 
         gui.drawString(font, row1, cx - w1 / 2, top + 3, row1Color, true);
         gui.drawString(font, row2, cx - w2 / 2, top + 13, row2Color, true);
+        if (row3 != null) {
+            gui.drawString(font, row3, cx - w3 / 2, top + 23, 0xFF8BF5FF, true);
+        }
     }
 
     private static String fmtSec(long ticksLeft) {
