@@ -1,0 +1,87 @@
+package magic.whitescythe.config;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+public final class WhiteScytheConfig {
+    public static final ModConfigSpec SPEC;
+
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE1_DAMAGE;
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE2_DAMAGE;
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE3_DAMAGE;
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE4_DAMAGE;
+    public static final ModConfigSpec.DoubleValue PASSIVE_STAGE4_AOE_RADIUS;
+    public static final ModConfigSpec.IntValue PASSIVE_COMBO_TIMEOUT_SECONDS;
+
+    public static final ModConfigSpec.DoubleValue CRESCENT_SLASH_DAMAGE;
+    public static final ModConfigSpec.DoubleValue CRESCENT_SLASH_RANGE;
+    public static final ModConfigSpec.IntValue CRESCENT_SLASH_COOLDOWN_SECONDS;
+
+    public static final ModConfigSpec.DoubleValue AIR_FORGED_JUDGMENT_DAMAGE;
+    public static final ModConfigSpec.DoubleValue AIR_FORGED_JUDGMENT_RADIUS;
+    public static final ModConfigSpec.IntValue AIR_FORGED_JUDGMENT_SLOWNESS_SECONDS;
+    public static final ModConfigSpec.IntValue AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS;
+
+    public static final ModConfigSpec.BooleanValue AMBIENT_PARTICLES_ENABLED;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.push("passive_judgment_mark");
+        PASSIVE_STAGE1_DAMAGE = builder
+                .comment("Bonus magic damage when the 1st (smallest) blade crystal detonates at 3 hits.")
+                .defineInRange("stage1Damage", 8.0, 0.0, 500.0);
+        PASSIVE_STAGE2_DAMAGE = builder
+                .comment("Bonus magic damage when the 2nd blade crystal detonates at 6 hits.")
+                .defineInRange("stage2Damage", 12.0, 0.0, 500.0);
+        PASSIVE_STAGE3_DAMAGE = builder
+                .comment("Bonus magic damage when the 3rd blade crystal detonates at 9 hits.")
+                .defineInRange("stage3Damage", 16.0, 0.0, 500.0);
+        PASSIVE_STAGE4_DAMAGE = builder
+                .comment("Bonus magic damage when the 4th (largest) core crystal detonates as the Special Finisher at 12 hits.")
+                .defineInRange("stage4FinisherDamage", 20.0, 0.0, 1000.0);
+        PASSIVE_STAGE4_AOE_RADIUS = builder
+                .comment("AoE crystal burst radius (in blocks) for the 12-hit Special Finisher.")
+                .defineInRange("stage4AoeRadius", 4.5, 1.0, 20.0);
+        PASSIVE_COMBO_TIMEOUT_SECONDS = builder
+                .comment("Seconds without landing a hit before Judgment Mark resets and spent crystals reform.")
+                .defineInRange("comboTimeoutSeconds", 10, 2, 120);
+        builder.pop();
+
+        builder.push("right_click_white_crescent_slash");
+        CRESCENT_SLASH_DAMAGE = builder
+                .comment("Magic damage dealt by White Crescent Slash.")
+                .defineInRange("damage", 10.0, 0.0, 500.0);
+        CRESCENT_SLASH_RANGE = builder
+                .comment("Maximum travel distance (in blocks) of White Crescent Slash.")
+                .defineInRange("range", 14.0, 2.0, 48.0);
+        CRESCENT_SLASH_COOLDOWN_SECONDS = builder
+                .comment("Cooldown (in seconds) of White Crescent Slash.")
+                .defineInRange("cooldownSeconds", 5, 0, 120);
+        builder.pop();
+
+        builder.push("shift_right_click_air_forged_judgment");
+        AIR_FORGED_JUDGMENT_DAMAGE = builder
+                .comment("Magic damage dealt by Air-Forged Judgment.")
+                .defineInRange("damage", 16.0, 0.0, 500.0);
+        AIR_FORGED_JUDGMENT_RADIUS = builder
+                .comment("Effect radius (in blocks) of Air-Forged Judgment.")
+                .defineInRange("radius", 5.5, 1.5, 24.0);
+        AIR_FORGED_JUDGMENT_SLOWNESS_SECONDS = builder
+                .comment("Duration (in seconds) of Slowness II applied by Air-Forged Judgment.")
+                .defineInRange("slownessSeconds", 3, 0, 60);
+        AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS = builder
+                .comment("Cooldown (in seconds) of Air-Forged Judgment.")
+                .defineInRange("cooldownSeconds", 18, 0, 300);
+        builder.pop();
+
+        builder.push("visuals");
+        AMBIENT_PARTICLES_ENABLED = builder
+                .comment("Whether holding the White Scythe emits soft white-cyan crystalline glints.")
+                .define("ambientParticlesEnabled", true);
+        builder.pop();
+
+        SPEC = builder.build();
+    }
+
+    private WhiteScytheConfig() {}
+}

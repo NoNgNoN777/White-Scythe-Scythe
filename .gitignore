@@ -1,0 +1,11 @@
+.gradle/
+build/
+.idea/
+*.iml
+*.jar
+*.class
+logs/
+run/
+__pycache__/
+*.pyc
+!gradle/wrapper/gradle-wrapper.jar

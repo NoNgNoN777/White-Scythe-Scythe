@@ -1,0 +1,21 @@
+{
+  "itemGroup.white_scythe": "White Scythe Magic",
+  "item.white_scythe.white_scythe": "White Scythe — เคียวพิพากษา",
+  "entity.white_scythe.judgment_cube": "ผลึกพิพากษา",
+
+  "tooltip.white_scythe.subtitle": "Design #7 — Crystalline Air-Forged",
+  "tooltip.white_scythe.lore": "\"หลอมขึ้นจากมวลอากาศและผลึกสีขาวบริสุทธิ์ — ทุกการฟันคือคำพิพากษาของ WHITECRAFT\"",
+  "tooltip.white_scythe.passive.title": "Passive — Judgment Mark (ตราพิพากษา)",
+  "tooltip.white_scythe.passive.desc": "ตีครบทุก 3 ครั้ง ปล่อยก้อนผลึกบนใบเคียวพุ่งไประเบิด (3/6/9/12 ฮิต: +8 / +12 / +16 / +20 ท่าพิเศษ ดาเมจเวท)",
+  "tooltip.white_scythe.right_click.title": "คลิกขวา — White Crescent Slash",
+  "tooltip.white_scythe.right_click.desc": "ตวัดปล่อยคลื่นเสี้ยวสีขาว-ฟ้าพุ่งทะลุศัตรู (%s ดาเมจเวท, ไกล %s บล็อก, คูลดาวน์ %s วิ)",
+  "tooltip.white_scythe.shift_right_click.title": "Shift + คลิกขวา — Air-Forged Judgment",
+  "tooltip.white_scythe.shift_right_click.desc": "กางวงผลึกรอบตัว สโลว์ศัตรูแล้วฟันพิพากษาวงกว้าง (%s ดาเมจเวท, รัศมี %s บล็อก, คูลดาวน์ %s วิ)",
+  "tooltip.white_scythe.hold_shift": "กด [Shift] ค้างไว้เพื่อดูรายละเอียดสกิล",
+  "tooltip.white_scythe.combo": "พลังตราพิพากษา: %s / 12",
+
+  "message.white_scythe.combo_stage": "ตราพิพากษา [%s/12] — ระเบิดผลึกเคียว (+%s)",
+  "message.white_scythe.combo_finisher": "✦ พิพากษาขั้นสุด [12/12] — ระเบิดแกนผลึก (+%s) ✦",
+  "message.white_scythe.crystals_reformed": "✦ ผลึกแห่งเคียวพิพากษาหลอมรวมกลับคืนแล้ว ✦",
+  "message.white_scythe.cooldown": "%s ติดคูลดาวน์ (%s วิ)"
+}
