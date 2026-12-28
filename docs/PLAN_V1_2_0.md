@@ -48,7 +48,7 @@
 | :--- | :--- | :--- | :--- |
 | **Tier 1: Dormant** | `white_scythe:white_scythe_dormant` | `white_scythe_dormant.geo.json` + `white_scythe_dormant.png` (**ไม่มี Glowmask**) — เคียวเหล็กน้ำแข็งเต็มใบมีสันเหล็กทึบเชื่อมก้อนผลึกที่ถูกผนึก 4 ก้อนกับปลายเคียว | DMG `7.0` / Dur `800` · Passive 2 ขั้น (`+6/+9`) · Parry ลดดาเมจ 60% (`+1` ฮิต) |
 | **Tier 2: Awakened** | `white_scythe:white_scythe_awakened` | `white_scythe_07.geo.json` + `white_scythe_07.png` + `white_scythe_07_glowmask.png` (**โมเดล Design #7 ปัจจุบัน**) — สันเหล็กแตกออกปลดปล่อย 5 ก้อนผลึกลอยหมุน + แฉก + ละออง | DMG `9.5` / Dur `1800` · **ปลดล็อกสกิลทั้งหมดตามวิดีโอเทรลเลอร์ครบชุด!** (Passive 5 ขั้น `+8..+24` + Overcharge + เสาผลึก 6 ต้น · Parry 100% + `+3` ฮิต + Counter Shockwave · `White Crescent Slash` · `Air-Forged Judgment` + `Recall Burst` + เสาผลึก 8 ต้น · Co-op Safe) |
-| **Tier 3: Transcendent** | `white_scythe:white_scythe` | `white_scythe_transcendent.geo.json` + `white_scythe_transcendent.png` + `white_scythe_transcendent_glowmask.png` — เพิ่ม 4 กลุ่มกระดูกอนิเมชัน + ปลอกด้ามขลิบทองอ่อน + Bloom เต็มระดับ | DMG `12.0` / Dur `3000` (กันไฟ) · ใช้ชุดสกิล Tier 2 ได้ครบ + **สกิล/เมคานิคเฉพาะของ Tier 3 (TBD — รอออกแบบเพิ่มเติม)** |
+| **Tier 3: Transcendent** | `white_scythe:white_scythe` | `white_scythe_transcendent.geo.json` + `white_scythe_transcendent.png` + `white_scythe_transcendent_glowmask.png` — เพิ่ม 4 กลุ่มกระดูกอนิเมชัน + ปลอกด้ามขลิบทองอ่อน + Bloom เต็มระดับ | DMG `12.0` / Dur `3000` (กันไฟ) · ใช้ชุดสกิล Tier 2 ได้ครบ + **Orbital Judgment** (หลังครบ 15 ฮิต ได้ 5 ลูกผลึกวนรอบตัว ยิงตาม 5 ครั้ง ลูกละ `8.0` + บัฟลดดาเมจที่ได้รับ `20%` & เพิ่มดาเมจ `20%`) + **Judgment Domain** (`Shift+คลิกขวา` ปักอาณาเขต 7 บล็อก นาน `15 วิ`: Slowness II, ศัตรูรับดาเมจทุกอย่าง `+15%`, DoT `12%` ของ Attack Damage ผู้ใช้/วิ) |
 
 ### ชิ้นส่วนที่เพิ่มใน Tier 3 (`white_scythe_transcendent.geo.json`)
 1. `transcendent_halo` — วงแหวนผลึกสีฟ้าเรืองแสง 6 ชิ้น ลอยหมุนโคจรรอบไหล่เคียว
@@ -56,9 +56,30 @@
 3. `transcendent_core` — แกนผลึกสีฟ้าสว่างลอยหมุนอยู่ด้านในวงโค้งเคียว
 4. `transcendent_fins` — ปลายเคียวคมยาวขึ้นและแฉกพลังงานด้านหลัง
 
-### งานเทคนิคฝั่ง Client / Asset
-- อัปเดต `WhiteScytheModel` และ `WhiteScytheRenderer` ให้เลือก `.geo.json`, `.png`, และเปิด/ปิด `AutoGlowingGeoLayer` ตาม `ScytheTier`
-- อัปเดต `tools/convert_model.ps1` ให้รับ path แบบ relative (ไม่ฮาร์ดโค้ด path เครื่องเดียว) และสร้าง `.bbmodel` พรีวิวแยกครบทั้ง 3 ขั้นใน `models/`
+### รายละเอียดเมคานิคเฉพาะของ Tier 3 (`Transcendent`)
+
+#### 1. Orbital Judgment (รางวัลหลังตีครบ 15 ฮิต)
+- **Trigger:** เมื่อคอมโบ Tier 3 แตะ `15/15` (Stage 5) นอกจากการระเบิดผลึก Stage 5 แล้ว จะเสก **ลูกผลึก 5 ลูก (`OrbitalCrystalEntity`)** ลอยโคจรรอบตัวผู้เล่น (อยู่ได้สูงสุด `15 วิ` หรือจนกว่าจะยิงครบ 5 ลูก)
+- **Follow-up Attack:** ทุกครั้งที่ผู้เล่นโจมตีศัตรู (1 ลูกต่อ 1 ทีตี) ลูกผลึก 1 ลูกจะพุ่งออกไปโจมตีตามเป้าหมายที่ฟัน ทำดาเมจเวท **`8.0`** (ล้าง i-frames ไม่โดนกลืน, ปรับค่าได้ใน Config) — มี 5 ลูก ยิงตามได้ **5 ครั้ง**
+- **Transcendent Resonance Buff:** ตราบใดที่ยังมีลูกผลึกวนรอบตัว (`>= 1` ลูก) ผู้เล่นได้รับบัฟ:
+  - **ลดดาเมจที่ได้รับ `-20%`** (`LivingIncomingDamageEvent`)
+  - **เพิ่มดาเมจที่ทำได้ `+20%`** (`LivingDamageEvent.Pre`)
+  - เมื่อใช้ครบ 5 ลูกหรือหมดเวลา บัฟจะสิ้นสุดทันที (เห็นสถานะชัดทั้งจากลูกผลึกที่ลอยรอบตัวและบน HUD)
+
+#### 2. Judgment Domain (อัปเกรด `Shift + คลิกขวา` เฉพาะ Tier 3)
+- **Trigger:** กด `Shift + คลิกขวา` จะปล่อย `Air-Forged Judgment` (+ `Recall Burst` เหมือนเดิม) และ **ปักอาณาเขต `JudgmentDomainEntity`** อยู่กับที่ตรงจุดที่กด (ไม่พังบล็อกโลก)
+- **ขนาดและเวลา:** รัศมีเริ่มต้น **`7.0` บล็อก** (ปรับ `6–8` ได้ใน Config), คงอยู่ **`15 วินาที`**, คูลดาวน์แนะนำ **`25 วินาที`** (ปรับได้ใน `whitescythe-server.toml`)
+- **ภาพลักษณ์:** เสาผลึก 8 ต้นตั้งล้อมรอบวง + วงแหวนผลึกเรืองแสงหมุนช้าๆ บนพื้นตลอด 15 วิ
+- **เอฟเฟกต์ต่อศัตรูในอาณาเขต (Co-op Safe — ไม่โดนเพื่อนร่วมทีม/ชาวบ้าน/สัตว์เลี้ยง):**
+  - ติด **`Slowness II`** ตลอดที่อยู่ในวง
+  - **รับดาเมจจากทุกแหล่งแรงขึ้น `+15%`** (รวมดาเมจจากเพื่อน Co-op ในทีมด้วย!)
+  - **Judgment Erosion (DoT):** โดนดาเมจเวทผลึกทุก `1 วิ` เท่ากับ **`12%` ของ Attack Damage ปัจจุบันของผู้ใช้** (ปรับ `10–15%` ได้ใน Config, สเกลตาม Sharpness / บัฟดาเมจของผู้ใช้)
+
+### งานเทคนิคฝั่ง Client / Server / Asset
+- **Entities ใหม่:** `OrbitalCrystalEntity` (+ Renderer เรืองแสงโคจรรอบผู้เล่น), `JudgmentDomainEntity` (คุมวง 15 วิ, DoT, Vulnerability +15%, Slowness II, และเสาผลึก 8 ต้น)
+- **Event Hooks:** เพิ่ม `TranscendentCombatHandler` (`LivingIncomingDamageEvent` สำหรับ `-20%` damage taken, `LivingDamageEvent.Pre` สำหรับ `+20%` damage dealt และ `+15%` Domain vulnerability)
+- **GeckoLib 3 ขั้น:** อัปเดต `WhiteScytheModel` และ `WhiteScytheRenderer` ให้เลือก `.geo.json`, `.png`, และเปิด/ปิด `AutoGlowingGeoLayer` ตาม `ScytheTier`
+- **Build & Tooling:** อัปเดต `tools/convert_model.ps1` ให้รับ path แบบ relative (ไม่ฮาร์ดโค้ด path เครื่องเดียว) และสร้าง `.bbmodel` พรีวิวแยกครบทั้ง 3 ขั้นใน `models/`
 
 ---
 
