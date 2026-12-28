@@ -1,0 +1,62 @@
+package magic.whitescythe.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import magic.whitescythe.WhiteScytheCore;
+import magic.whitescythe.item.WhiteScytheItem;
+import magic.whitescythe.network.ParryRequestPayload;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Registers the Parry keybind (default: R) and the minimalist Hotbar HUD overlay on the client.
+ */
+public final class WhiteScytheClientEvents {
+    public static final KeyMapping PARRY_KEY = new KeyMapping(
+            "key.white_scythe.parry",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            "key.categories.white_scythe"
+    );
+
+    private WhiteScytheClientEvents() {}
+
+    @EventBusSubscriber(modid = WhiteScytheCore.MOD_ID, value = Dist.CLIENT)
+    public static final class ModBusEvents {
+        @SubscribeEvent
+        public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+            event.register(PARRY_KEY);
+        }
+
+        @SubscribeEvent
+        public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+            event.registerAbove(VanillaGuiLayers.HOTBAR, WhiteScytheCore.id("hud"), WhiteScytheHudOverlay.INSTANCE);
+        }
+    }
+
+    @EventBusSubscriber(modid = WhiteScytheCore.MOD_ID, value = Dist.CLIENT)
+    public static final class GameBusEvents {
+        @SubscribeEvent
+        public static void onClientTick(ClientTickEvent.Post event) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.screen != null) {
+                return;
+            }
+            while (PARRY_KEY.consumeClick()) {
+                boolean holdingScythe = mc.player.getMainHandItem().getItem() instanceof WhiteScytheItem
+                        || mc.player.getOffhandItem().getItem() instanceof WhiteScytheItem;
+                if (holdingScythe) {
+                    PacketDistributor.sendToServer(new ParryRequestPayload());
+                }
+            }
+        }
+    }
+}

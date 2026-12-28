@@ -1,0 +1,127 @@
+package magic.whitescythe.client;
+
+import magic.whitescythe.WhiteScytheCore;
+import magic.whitescythe.config.WhiteScytheConfig;
+import magic.whitescythe.item.ScytheTier;
+import magic.whitescythe.item.WhiteScytheItem;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Minimalist HUD above the hotbar rendered only while holding any White Scythe.
+ * Displays:
+ *  - Crystal indicators (◆ ready / ◇ spent) + combo count (e.g. 9/15)
+ *  - Live cooldown / ready status for Parry [R], Crescent Slash [RMB], and Air-Forged Judgment / Recall Burst [S+RMB]
+ */
+public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
+    public static final WhiteScytheHudOverlay INSTANCE = new WhiteScytheHudOverlay();
+
+    private WhiteScytheHudOverlay() {}
+
+    @Override
+    public void render(GuiGraphics gui, DeltaTracker deltaTracker) {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || mc.options.hideGui || mc.level == null) {
+            return;
+        }
+
+        ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof WhiteScytheItem)) {
+            stack = player.getOffhandItem();
+            if (!(stack.getItem() instanceof WhiteScytheItem)) {
+                return;
+            }
+        }
+
+        WhiteScytheItem scythe = (WhiteScytheItem) stack.getItem();
+        ScytheTier tier = scythe.getScytheTier();
+        Font font = mc.font;
+        long now = mc.level.getGameTime();
+
+        int spent = stack.getOrDefault(WhiteScytheCore.SPENT_CUBES.get(), 0);
+        int combo = stack.getOrDefault(WhiteScytheCore.COMBO_HITS.get(), 0);
+        int maxStages = tier.maxPassiveStages;
+        int maxHits = tier.maxComboHits();
+        boolean overcharged = tier.hasOverchargeAura && combo >= 12;
+
+        // Row 1: Crystal diamonds (◆ ready, ◇ spent) + combo counter
+        StringBuilder diamonds = new StringBuilder();
+        for (int i = 0; i < maxStages; i++) {
+            // Left-to-right shows crystals from smallest to largest; spent ones turn hollow ◇
+            diamonds.append(i < spent ? "◇" : "◆");
+            if (i < maxStages - 1) {
+                diamonds.append(" ");
+            }
+        }
+        String row1 = diamonds + "  " + combo + "/" + maxHits;
+
+        // Row 2: Compact skill status line
+        String parryKey = WhiteScytheClientEvents.PARRY_KEY.getTranslatedKeyMessage().getString().toUpperCase();
+        long parryActiveUntil = stack.getOrDefault(WhiteScytheCore.PARRY_ACTIVE_UNTIL.get(), 0L);
+        long parryCdUntil = stack.getOrDefault(WhiteScytheCore.PARRY_COOLDOWN_UNTIL.get(), 0L);
+
+        String parryText;
+        if (now <= parryActiveUntil && parryActiveUntil > 0) {
+            parryText = "[" + parryKey + "] PARRY!";
+        } else if (now < parryCdUntil) {
+            parryText = "[" + parryKey + "] " + fmtSec(parryCdUntil - now);
+        } else {
+            parryText = "[" + parryKey + "] OK";
+        }
+
+        StringBuilder row2Builder = new StringBuilder(parryText);
+
+        if (tier.hasCrescentSlash) {
+            long slashCd = stack.getOrDefault(WhiteScytheCore.SLASH_COOLDOWN_UNTIL.get(), 0L);
+            row2Builder.append("  |  [RMB] ");
+            row2Builder.append(now < slashCd ? fmtSec(slashCd - now) : "OK");
+        }
+
+        if (tier.hasAirForgedJudgment) {
+            long judgeCd = stack.getOrDefault(WhiteScytheCore.JUDGMENT_COOLDOWN_UNTIL.get(), 0L);
+            row2Builder.append("  |  [S+RMB] ");
+            if (now < judgeCd) {
+                row2Builder.append(fmtSec(judgeCd - now));
+            } else if (spent > 0) {
+                int pct = (int) Math.round(spent * WhiteScytheConfig.getOrDefault(WhiteScytheConfig.RECALL_BURST_BONUS_PER_CUBE) * 100.0);
+                row2Builder.append("RECALL +").append(pct).append("%");
+            } else {
+                row2Builder.append("OK");
+            }
+        }
+
+        String row2 = row2Builder.toString();
+
+        int w1 = font.width(row1);
+        int w2 = font.width(row2);
+        int boxW = Math.max(w1, w2) + 12;
+        int boxH = 24;
+
+        int cx = gui.guiWidth() / 2;
+        int top = gui.guiHeight() - 68;
+        int left = cx - boxW / 2;
+
+        // Subtle translucent dark-blue backdrop with thin crystalline border
+        int borderColor = overcharged ? 0xCC7BE8FF : 0x8858A8CC;
+        gui.fill(left, top, left + boxW, top + boxH, 0x66081018);
+        gui.fill(left, top, left + boxW, top + 1, borderColor);
+        gui.fill(left, top + boxH - 1, left + boxW, top + boxH, borderColor);
+
+        int row1Color = overcharged ? 0xFF8BF5FF : 0xFFE8FAFF;
+        int row2Color = (now <= parryActiveUntil && parryActiveUntil > 0) ? 0xFFFFE57F : 0xFFB8DCEB;
+
+        gui.drawString(font, row1, cx - w1 / 2, top + 3, row1Color, true);
+        gui.drawString(font, row2, cx - w2 / 2, top + 13, row2Color, true);
+    }
+
+    private static String fmtSec(long ticksLeft) {
+        double secs = Math.max(0.1, ticksLeft / 20.0);
+        return String.format("%.1fs", secs);
+    }
+}

@@ -381,6 +381,19 @@ $animDoc = [ordered]@{
                 "hero_cube_5_tip"      = [ordered]@{ scale = [ordered]@{ "0.0" = @(0.2, 0.2, 0.2); "0.3" = @(1.18, 1.18, 1.18); "0.45" = @(1, 1, 1) } }
             }
         }
+        "parry_stance" = [ordered]@{
+            loop = $false
+            animation_length = 0.45
+            bones = [ordered]@{
+                "root" = [ordered]@{
+                    position = [ordered]@{ "0.0" = @(0, 0, 0); "0.08" = @(-2.0, 2.0, -2.5); "0.35" = @(-2.0, 2.0, -2.5); "0.45" = @(0, 0, 0) }
+                    rotation = [ordered]@{ "0.0" = @(0, 0, 0); "0.08" = @(18, 25, 58); "0.35" = @(18, 25, 58); "0.45" = @(0, 0, 0) }
+                }
+                "hero_cube_1_shoulder" = [ordered]@{ rotation = [ordered]@{ "0.0" = @(0, 0, 0); "0.2" = @(0, 180, 0); "0.45" = @(0, 360, 0) } }
+                "hero_cube_2_upper"    = [ordered]@{ rotation = [ordered]@{ "0.0" = @(0, 0, 0); "0.2" = @(0, -180, 0); "0.45" = @(0, -360, 0) } }
+                "hero_cube_3_mid"      = [ordered]@{ rotation = [ordered]@{ "0.0" = @(0, 0, 0); "0.2" = @(0, 180, 0); "0.45" = @(0, 360, 0) } }
+            }
+        }
     }
 }
 

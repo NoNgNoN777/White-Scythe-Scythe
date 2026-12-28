@@ -21,6 +21,12 @@ public final class WhiteScytheConfig {
     public static final ModConfigSpec.DoubleValue AIR_FORGED_JUDGMENT_RADIUS;
     public static final ModConfigSpec.IntValue AIR_FORGED_JUDGMENT_SLOWNESS_SECONDS;
     public static final ModConfigSpec.IntValue AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue RECALL_BURST_BONUS_PER_CUBE;
+
+    public static final ModConfigSpec.IntValue PARRY_WINDOW_TICKS;
+    public static final ModConfigSpec.IntValue PARRY_SUCCESS_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue PARRY_WHIFF_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue PARRY_COMBO_BONUS_HITS;
 
     public static final ModConfigSpec.BooleanValue AMBIENT_PARTICLES_ENABLED;
 
@@ -76,6 +82,24 @@ public final class WhiteScytheConfig {
         AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS = builder
                 .comment("Cooldown (in seconds) of Air-Forged Judgment.")
                 .defineInRange("cooldownSeconds", 18, 0, 300);
+        RECALL_BURST_BONUS_PER_CUBE = builder
+                .comment("Bonus damage multiplier per spent crystal recalled during Air-Forged Judgment (0.20 = +20% per cube).")
+                .defineInRange("recallBurstBonusPerCube", 0.20, 0.0, 2.0);
+        builder.pop();
+
+        builder.push("parry");
+        PARRY_WINDOW_TICKS = builder
+                .comment("Active parry window in ticks (20 ticks = 1 second). Default: 8 ticks (0.4s).")
+                .defineInRange("windowTicks", 8, 3, 20);
+        PARRY_SUCCESS_COOLDOWN_SECONDS = builder
+                .comment("Cooldown (in seconds) after landing a Perfect Parry.")
+                .defineInRange("successCooldownSeconds", 3, 0, 60);
+        PARRY_WHIFF_COOLDOWN_SECONDS = builder
+                .comment("Cooldown (in seconds) when a Parry window expires without blocking an attack.")
+                .defineInRange("whiffCooldownSeconds", 6, 0, 60);
+        PARRY_COMBO_BONUS_HITS = builder
+                .comment("Combo hits awarded on Perfect Parry for Awakened & Transcendent tiers (3 = instant crystal counter detonation).")
+                .defineInRange("comboBonusHits", 3, 0, 15);
         builder.pop();
 
         builder.push("visuals");

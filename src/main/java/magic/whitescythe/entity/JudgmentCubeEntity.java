@@ -254,12 +254,14 @@ public class JudgmentCubeEntity extends Entity {
             }
         }
         if (tier >= 5) {
-            // Stage 5 Special Finisher: Flash + towering pillar of white-cyan light
+            // Stage 5 Special Finisher: Flash + towering pillar of white-cyan light + temporary crystal pillars
             level.sendParticles(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 1, 0.0, 0.0, 0.0, 0.0);
             for (int h = 0; h < 12; h++) {
                 level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y + h * 0.45, pos.z,
                         2, 0.25, 0.05, 0.25, 0.02);
             }
+            CrystalPillarEntity.spawnRing(level, new Vec3(pos.x, Math.floor(pos.y), pos.z),
+                    Math.min(aoeRadius * 0.85, 4.2), 6, 2.3f);
         }
 
         // Apply magic damage

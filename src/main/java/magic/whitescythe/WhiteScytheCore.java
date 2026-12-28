@@ -1,10 +1,14 @@
 package magic.whitescythe;
 
 import com.mojang.serialization.Codec;
+import magic.whitescythe.client.CrystalPillarRenderer;
 import magic.whitescythe.client.JudgmentCubeRenderer;
 import magic.whitescythe.config.WhiteScytheConfig;
+import magic.whitescythe.entity.CrystalPillarEntity;
 import magic.whitescythe.entity.JudgmentCubeEntity;
+import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
+import magic.whitescythe.network.ParryRequestPayload;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -13,7 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,6 +28,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -38,6 +46,7 @@ public final class WhiteScytheCore {
     public static final DeferredRegister.DataComponents DATA_COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MOD_ID);
 
+    // Data components synced to client for GeckoLib cube visibility + HUD overlay
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COMBO_HITS =
             DATA_COMPONENTS.registerComponentType("combo_hits", builder ->
                     builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
@@ -62,9 +71,32 @@ public final class WhiteScytheCore {
             DATA_COMPONENTS.registerComponentType("judgment_cooldown_until", builder ->
                     builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
-    public static final DeferredItem<WhiteScytheItem> WHITE_SCYTHE =
-            ITEMS.register("white_scythe", WhiteScytheItem::new);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> PARRY_ACTIVE_UNTIL =
+            DATA_COMPONENTS.registerComponentType("parry_active_until", builder ->
+                    builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> PARRY_COOLDOWN_UNTIL =
+            DATA_COMPONENTS.registerComponentType("parry_cooldown_until", builder ->
+                    builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
+    // 3-Tier Awakening White Scythe items
+    public static final DeferredItem<WhiteScytheItem> WHITE_SCYTHE_DORMANT =
+            ITEMS.register("white_scythe_dormant", () -> new WhiteScytheItem(ScytheTier.DORMANT));
+
+    public static final DeferredItem<WhiteScytheItem> WHITE_SCYTHE_AWAKENED =
+            ITEMS.register("white_scythe_awakened", () -> new WhiteScytheItem(ScytheTier.AWAKENED));
+
+    public static final DeferredItem<WhiteScytheItem> WHITE_SCYTHE =
+            ITEMS.register("white_scythe", () -> new WhiteScytheItem(ScytheTier.TRANSCENDENT));
+
+    // Smithing Upgrade Catalysts (recipes/drops configurable via KubeJS or FTB Quests)
+    public static final DeferredItem<Item> AWAKENING_CRYSTAL =
+            ITEMS.register("awakening_crystal", () -> new Item(new Item.Properties().rarity(Rarity.RARE).stacksTo(16)));
+
+    public static final DeferredItem<Item> TRANSCENDENT_CORE =
+            ITEMS.register("transcendent_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant().stacksTo(16)));
+
+    // Entities
     public static final DeferredHolder<EntityType<?>, EntityType<JudgmentCubeEntity>> JUDGMENT_CUBE =
             ENTITY_TYPES.register("judgment_cube", () ->
                     EntityType.Builder.<JudgmentCubeEntity>of(JudgmentCubeEntity::new, MobCategory.MISC)
@@ -75,11 +107,27 @@ public final class WhiteScytheCore {
                             .fireImmune()
                             .build(id("judgment_cube").toString()));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<CrystalPillarEntity>> CRYSTAL_PILLAR =
+            ENTITY_TYPES.register("crystal_pillar", () ->
+                    EntityType.Builder.<CrystalPillarEntity>of(CrystalPillarEntity::new, MobCategory.MISC)
+                            .sized(0.5f, 2.2f)
+                            .clientTrackingRange(64)
+                            .updateInterval(2)
+                            .noSummon()
+                            .fireImmune()
+                            .build(id("crystal_pillar").toString()));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WHITE_SCYTHE_TAB =
             CREATIVE_TABS.register("white_scythe_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.white_scythe"))
                     .icon(() -> new ItemStack(WHITE_SCYTHE.get()))
-                    .displayItems((params, output) -> output.accept(WHITE_SCYTHE.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(WHITE_SCYTHE_DORMANT.get());
+                        output.accept(WHITE_SCYTHE_AWAKENED.get());
+                        output.accept(WHITE_SCYTHE.get());
+                        output.accept(AWAKENING_CRYSTAL.get());
+                        output.accept(TRANSCENDENT_CORE.get());
+                    })
                     .build());
 
     public WhiteScytheCore(IEventBus modEventBus, ModContainer modContainer) {
@@ -87,7 +135,17 @@ public final class WhiteScytheCore {
         ITEMS.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
+        modEventBus.addListener(this::registerPayloads);
         modContainer.registerConfig(ModConfig.Type.SERVER, WhiteScytheConfig.SPEC, "whitescythe-server.toml");
+    }
+
+    private void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(
+                ParryRequestPayload.TYPE,
+                ParryRequestPayload.STREAM_CODEC,
+                ParryRequestPayload::handleServer
+        );
     }
 
     public static ResourceLocation id(String path) {
@@ -99,6 +157,7 @@ public final class WhiteScytheCore {
         @SubscribeEvent
         public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(JUDGMENT_CUBE.get(), JudgmentCubeRenderer::new);
+            event.registerEntityRenderer(CRYSTAL_PILLAR.get(), CrystalPillarRenderer::new);
         }
     }
 }

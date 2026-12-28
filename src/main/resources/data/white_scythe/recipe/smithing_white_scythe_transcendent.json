@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "white_scythe:transcendent_core"
+  },
+  "base": {
+    "item": "white_scythe:white_scythe_awakened"
+  },
+  "addition": {
+    "item": "minecraft:nether_star"
+  },
+  "result": {
+    "id": "white_scythe:white_scythe"
+  }
+}

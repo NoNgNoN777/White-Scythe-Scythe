@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "white_scythe:awakening_crystal"
+  },
+  "base": {
+    "item": "white_scythe:white_scythe_dormant"
+  },
+  "addition": {
+    "item": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "white_scythe:white_scythe_awakened"
+  }
+}
