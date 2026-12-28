@@ -248,7 +248,8 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             int cdTicks = WhiteScytheConfig.AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS.get() * 20;
             if (!player.getAbilities().instabuild && cdTicks > 0) {
                 stack.set(WhiteScytheCore.JUDGMENT_COOLDOWN_UNTIL.get(), now + cdTicks);
-                player.getCooldowns().addCooldown(this, cdTicks);
+                // Short 0.5s global anti-spam cooldown so Right-Click (5s) remains usable independently
+                player.getCooldowns().addCooldown(this, 10);
             }
             stack.hurtAndBreak(3, player, slot);
             return InteractionResultHolder.success(stack);
@@ -271,7 +272,8 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             int cdTicks = WhiteScytheConfig.CRESCENT_SLASH_COOLDOWN_SECONDS.get() * 20;
             if (!player.getAbilities().instabuild && cdTicks > 0) {
                 stack.set(WhiteScytheCore.SLASH_COOLDOWN_UNTIL.get(), now + cdTicks);
-                player.getCooldowns().addCooldown(this, cdTicks);
+                // Short 0.5s global anti-spam cooldown so Shift+Right-Click (18s) remains usable independently
+                player.getCooldowns().addCooldown(this, 10);
             }
             stack.hurtAndBreak(1, player, slot);
             return InteractionResultHolder.success(stack);
@@ -319,7 +321,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             }
         } else if (level.isClientSide && (isSelected || player.getOffhandItem() == stack)) {
             // Soft ambient crystalline glints drifting off the scythe when held
-            if (WhiteScytheConfig.AMBIENT_PARTICLES_ENABLED.get() && player.tickCount % 4 == 0) {
+            if (WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AMBIENT_PARTICLES_ENABLED) && player.tickCount % 4 == 0) {
                 Vec3 look = player.getLookAngle().normalize();
                 Vec3 right = look.cross(new Vec3(0.0, 1.0, 0.0));
                 if (right.lengthSqr() > 1.0e-4) {
@@ -370,17 +372,17 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             tooltip.add(Component.translatable("tooltip.white_scythe.right_click.title")
                     .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             tooltip.add(Component.translatable("tooltip.white_scythe.right_click.desc",
-                            formatNum(WhiteScytheConfig.CRESCENT_SLASH_DAMAGE.get()),
-                            formatNum(WhiteScytheConfig.CRESCENT_SLASH_RANGE.get()),
-                            WhiteScytheConfig.CRESCENT_SLASH_COOLDOWN_SECONDS.get())
+                            formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.CRESCENT_SLASH_DAMAGE)),
+                            formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.CRESCENT_SLASH_RANGE)),
+                            WhiteScytheConfig.getOrDefault(WhiteScytheConfig.CRESCENT_SLASH_COOLDOWN_SECONDS))
                     .withStyle(ChatFormatting.WHITE));
 
             tooltip.add(Component.translatable("tooltip.white_scythe.shift_right_click.title")
                     .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             tooltip.add(Component.translatable("tooltip.white_scythe.shift_right_click.desc",
-                            formatNum(WhiteScytheConfig.AIR_FORGED_JUDGMENT_DAMAGE.get()),
-                            formatNum(WhiteScytheConfig.AIR_FORGED_JUDGMENT_RADIUS.get()),
-                            WhiteScytheConfig.AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS.get())
+                            formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_DAMAGE)),
+                            formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_RADIUS)),
+                            WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS))
                     .withStyle(ChatFormatting.WHITE));
         } else {
             tooltip.add(Component.translatable("tooltip.white_scythe.hold_shift")

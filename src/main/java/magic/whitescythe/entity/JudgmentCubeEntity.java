@@ -231,6 +231,8 @@ public class JudgmentCubeEntity extends Entity {
         for (LivingEntity target : targets) {
             boolean isPrimary = (target == primaryTarget);
             float dmg = (tier >= 4 || isPrimary) ? this.bonusDamage : this.bonusDamage * 0.65f;
+            // Clear vanilla post-hit i-frames so the delayed crystal detonation always deals full bonus magic damage
+            target.invulnerableTime = 0;
             if (owner != null) {
                 target.hurt(level.damageSources().indirectMagic(this, owner), dmg);
             } else {

@@ -84,4 +84,16 @@ public final class WhiteScytheConfig {
     }
 
     private WhiteScytheConfig() {}
+
+    public static double getOrDefault(ModConfigSpec.DoubleValue value) {
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    public static int getOrDefault(ModConfigSpec.IntValue value) {
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    public static boolean getOrDefault(ModConfigSpec.BooleanValue value) {
+        return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
 }
