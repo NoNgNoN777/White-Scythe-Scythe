@@ -1,5 +1,6 @@
 package magic.whitescythe.combat;
 
+import magic.whitescythe.ScytheSounds;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.entity.CrystalPillarEntity;
 import net.minecraft.ChatFormatting;
@@ -7,8 +8,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,26 +42,11 @@ public final class AirForgedJudgmentHandler {
 
         Vec3 origin = player.position();
 
-        // Layered air-forged vortex + resonant crystalline cathedral chord + heavy cleave
-        level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.1f, 1.35f);
-        level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.PLAYERS, 0.95f, 1.15f);
-        level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4f, 0.85f);
-        level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.1f, 1.35f);
-        level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.35f, 0.72f);
-        level.playSound(null, origin.x, origin.y, origin.z,
-                SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.1f, 0.95f);
+        ScytheSounds.play(level, origin, ScytheSounds.AIR_FORGED_JUDGMENT, 1.6f, 1.0f);
 
         if (recalledCubes > 0) {
-            // Extra Recall Burst harmonic chime + inward light convergence streams
-            level.playSound(null, origin.x, origin.y, origin.z,
-                    SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.25f, 1.3f);
-            level.playSound(null, origin.x, origin.y, origin.z,
-                    SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2f, 1.6f);
+            // Extra Recall Burst sound + inward light convergence streams
+            ScytheSounds.play(level, origin, ScytheSounds.RECALL_BURST, 1.2f, 1.0f);
 
             for (int c = 0; c < recalledCubes; c++) {
                 double angle = (Math.PI * 2.0 * c) / recalledCubes;

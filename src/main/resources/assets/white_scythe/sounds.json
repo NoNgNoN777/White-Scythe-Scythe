@@ -1,0 +1,115 @@
+{
+  "scythe_swing": {
+    "subtitle": "subtitles.white_scythe.scythe_swing",
+    "sounds": [
+      "white_scythe:swing_1",
+      "white_scythe:swing_2",
+      "white_scythe:swing_3"
+    ]
+  },
+  "scythe_slam": {
+    "subtitle": "subtitles.white_scythe.scythe_slam",
+    "sounds": [
+      "white_scythe:swing_slam"
+    ]
+  },
+  "scythe_hit": {
+    "subtitle": "subtitles.white_scythe.scythe_hit",
+    "sounds": [
+      "white_scythe:hit_1",
+      "white_scythe:hit_2",
+      "white_scythe:hit_3"
+    ]
+  },
+  "judgment_mark": {
+    "subtitle": "subtitles.white_scythe.judgment_mark",
+    "sounds": [
+      "white_scythe:charge"
+    ]
+  },
+  "crystal_launch": {
+    "subtitle": "subtitles.white_scythe.crystal_launch",
+    "sounds": [
+      "white_scythe:launch"
+    ]
+  },
+  "crystal_burst_1": {
+    "subtitle": "subtitles.white_scythe.crystal_burst",
+    "sounds": [
+      "white_scythe:burst_1"
+    ]
+  },
+  "crystal_burst_2": {
+    "subtitle": "subtitles.white_scythe.crystal_burst",
+    "sounds": [
+      "white_scythe:burst_2"
+    ]
+  },
+  "crystal_burst_3": {
+    "subtitle": "subtitles.white_scythe.crystal_burst",
+    "sounds": [
+      "white_scythe:burst_3"
+    ]
+  },
+  "crystal_burst_4": {
+    "subtitle": "subtitles.white_scythe.crystal_burst",
+    "sounds": [
+      "white_scythe:burst_4"
+    ]
+  },
+  "crystal_burst_5": {
+    "subtitle": "subtitles.white_scythe.crystal_burst_5",
+    "sounds": [
+      "white_scythe:burst_5"
+    ]
+  },
+  "crystal_reform": {
+    "subtitle": "subtitles.white_scythe.crystal_reform",
+    "sounds": [
+      "white_scythe:reform"
+    ]
+  },
+  "parry_guard": {
+    "subtitle": "subtitles.white_scythe.parry_guard",
+    "sounds": [
+      "white_scythe:guard"
+    ]
+  },
+  "parry_perfect": {
+    "subtitle": "subtitles.white_scythe.parry_perfect",
+    "sounds": [
+      "white_scythe:parry"
+    ]
+  },
+  "parry_shockwave": {
+    "subtitle": "subtitles.white_scythe.parry_shockwave",
+    "sounds": [
+      "white_scythe:shockwave"
+    ]
+  },
+  "crescent_slash": {
+    "subtitle": "subtitles.white_scythe.crescent_slash",
+    "sounds": [
+      "white_scythe:crescent"
+    ]
+  },
+  "crescent_hit": {
+    "subtitle": "subtitles.white_scythe.crescent_hit",
+    "sounds": [
+      "white_scythe:crescent_hit_1",
+      "white_scythe:crescent_hit_2"
+    ]
+  },
+  "air_forged_judgment": {
+    "subtitle": "subtitles.white_scythe.air_forged_judgment",
+    "sounds": [
+      "white_scythe:judgment"
+    ]
+  },
+  "recall_burst": {
+    "subtitle": "subtitles.white_scythe.recall_burst",
+    "sounds": [
+      "white_scythe:recall"
+    ]
+  }
+}

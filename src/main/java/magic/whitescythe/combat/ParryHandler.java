@@ -1,5 +1,6 @@
 package magic.whitescythe.combat;
 
+import magic.whitescythe.ScytheSounds;
 import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.item.ScytheTier;
@@ -10,8 +11,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -80,11 +79,8 @@ public final class ParryHandler {
         long animId = GeoItem.getOrAssignId(stack, level);
         scythe.triggerAnim(player, animId, "skill", "parry_stance");
 
-        // Crisp crystalline guard stance sound + protective arc in front of player
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.85f, 1.65f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6f, 1.5f);
+        // Guard stance sound + protective arc in front of player
+        ScytheSounds.play(level, player.position(), ScytheSounds.PARRY_GUARD, 1.0f, 1.0f);
 
         spawnGuardArc(level, player);
     }
@@ -124,15 +120,7 @@ public final class ParryHandler {
             event.setAmount(event.getAmount() * (1.0f - tier.parryDamageReduction));
         }
 
-        // Epic steel-meets-crystal parry soundscape
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2f, 1.25f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.45f, 1.85f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4f, 1.35f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0f, 1.55f);
+        ScytheSounds.play(level, player.position(), ScytheSounds.PARRY_PERFECT, 1.4f, 1.0f);
 
         // Flash + burst particles
         Vec3 pos = player.getEyePosition().add(player.getLookAngle().scale(0.9));
@@ -154,6 +142,7 @@ public final class ParryHandler {
         // Tier 3 (Transcendent): Counter Shockwave pushes back nearby enemies
         if (tier.parryCounterWave) {
             Vec3 origin = player.position();
+            ScytheSounds.play(level, origin, ScytheSounds.PARRY_SHOCKWAVE, 1.2f, 1.0f);
             double waveRadius = 4.0;
             for (int i = 0; i < 28; i++) {
                 double angle = (Math.PI * 2.0 * i) / 28.0;

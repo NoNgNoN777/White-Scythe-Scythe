@@ -1,5 +1,6 @@
 package magic.whitescythe.item;
 
+import magic.whitescythe.ScytheSounds;
 import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.client.WhiteScytheRenderer;
 import magic.whitescythe.combat.AirForgedJudgmentHandler;
@@ -13,8 +14,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -152,6 +151,8 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 && attacker instanceof Player player
                 // Better Combat strikes every target of a swing in the same tick; one swing is one hit
                 && stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L) != serverLevel.getGameTime()) {
+            ScytheSounds.play(serverLevel, target.position(), ScytheSounds.SCYTHE_HIT,
+                    1.0f, 0.95f + serverLevel.random.nextFloat() * 0.1f);
             awardComboHits(stack, serverLevel, player, target, 1, false);
         }
         return result;
@@ -228,11 +229,9 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
         } else {
             stack.set(WhiteScytheCore.COMBO_HITS.get(), hits);
             if (!fromParry && target != null) {
-                float chargePitch = 1.22f + (hits % 3) * 0.16f + (hits / 3) * 0.05f;
-                serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(),
-                        SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7f, chargePitch);
-                serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(),
-                        SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.5f, chargePitch + 0.15f);
+                // The mark rings higher with every hit of the cycle
+                float chargePitch = 1.0f + (hits % 3) * 0.12f + (hits / 3) * 0.05f;
+                ScytheSounds.play(serverLevel, target.position(), ScytheSounds.JUDGMENT_MARK, 0.7f, chargePitch);
             }
         }
     }
@@ -264,12 +263,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
         stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
 
         triggerAnim(player, GeoItem.getOrAssignId(stack, level), "skill", "crystal_reform");
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.85f, 1.35f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.75f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.65f, 1.6f);
+        ScytheSounds.play(level, player.position(), ScytheSounds.CRYSTAL_REFORM, 1.0f, 1.0f);
     }
 
     // ------------------------------------------------------------------

@@ -1,5 +1,6 @@
 package magic.whitescythe.entity;
 
+import magic.whitescythe.ScytheSounds;
 import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.combat.SkillTargeting;
 import magic.whitescythe.config.WhiteScytheConfig;
@@ -10,8 +11,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -98,17 +97,8 @@ public class JudgmentCubeEntity extends Entity {
 
         level.addFreshEntity(cube);
 
-        // Layered crystal detach + air-forged launch sound
-        level.playSound(null, startPos.x, startPos.y, startPos.z,
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS,
-                0.85f + tier * 0.12f, 1.65f - tier * 0.14f);
-        level.playSound(null, startPos.x, startPos.y, startPos.z,
-                SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS,
-                0.65f + tier * 0.08f, 1.45f - tier * 0.1f);
-        if (tier >= 4) {
-            level.playSound(null, startPos.x, startPos.y, startPos.z,
-                    SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.85f, 1.25f + (tier == 5 ? 0.25f : 0.0f));
-        }
+        // Bigger crystals leave the blade with a deeper sound
+        ScytheSounds.play(level, startPos, ScytheSounds.CRYSTAL_LAUNCH, 0.9f + tier * 0.1f, 1.3f - tier * 0.1f);
         return cube;
     }
 
@@ -175,48 +165,7 @@ public class JudgmentCubeEntity extends Entity {
         int tier = getTier();
         Player owner = this.ownerUuid != null ? level.getPlayerByUUID(this.ownerUuid) : null;
 
-        // Escalating layered sound effects across Stages 1 -> 5
-        float crystalPitch = Math.max(0.62f, 1.55f - (tier - 1) * 0.21f);
-        level.playSound(null, pos.x, pos.y, pos.z,
-                SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.0f + tier * 0.16f, crystalPitch);
-        level.playSound(null, pos.x, pos.y, pos.z,
-                SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.8f + tier * 0.12f, crystalPitch + 0.12f);
-
-        if (tier == 1) {
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.8f);
-        } else if (tier == 2) {
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9f, 1.4f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0f, 1.45f);
-        } else if (tier == 3) {
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.55f, 1.6f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.25f, 1.2f);
-        } else if (tier == 4) {
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0f, 1.15f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.1f, 1.35f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4f, 0.95f);
-        } else {
-            // Stage 5 (15th hit — FINAL JUDGMENT SPECIAL FINISHER!)
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 1.0f, 1.25f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.95f, 1.05f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.6f, 0.78f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 1.56f);
-            level.playSound(null, pos.x, pos.y, pos.z,
-                    SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.25f, 1.35f);
-        }
+        ScytheSounds.play(level, pos, ScytheSounds.crystalBurst(tier), 1.0f + tier * 0.16f, 1.0f);
 
         // Explosion radius scales with crystal stage (1..5)
         double aoeRadius = switch (tier) {

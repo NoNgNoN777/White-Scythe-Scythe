@@ -37,5 +37,21 @@
   "message.white_scythe.parry_success": "✦ PERFECT PARRY! (+%s ชาร์จ) ✦",
   "message.white_scythe.parry_cooldown": "Parry ติดคูลดาวน์ (%s วิ)",
   "message.white_scythe.locked_tier": "อัปเกรดเคียวเป็นขั้น %s ที่โต๊ะตีเหล็ก (Smithing Table) เพื่อปลดล็อกสกิลนี้",
-  "message.white_scythe.cooldown": "%s ติดคูลดาวน์ (%s วิ)"
+  "message.white_scythe.cooldown": "%s ติดคูลดาวน์ (%s วิ)",
+
+  "subtitles.white_scythe.scythe_swing": "ตวัดเคียว",
+  "subtitles.white_scythe.scythe_slam": "ฟาดเคียวลงพื้น",
+  "subtitles.white_scythe.scythe_hit": "เคียวฟันโดน",
+  "subtitles.white_scythe.judgment_mark": "ตราพิพากษาดังกังวาน",
+  "subtitles.white_scythe.crystal_launch": "ผลึกหลุดจากเคียว",
+  "subtitles.white_scythe.crystal_burst": "ผลึกระเบิด",
+  "subtitles.white_scythe.crystal_burst_5": "พิพากษาขั้นสุดฟาดลง",
+  "subtitles.white_scythe.crystal_reform": "ผลึกหลอมรวมกลับ",
+  "subtitles.white_scythe.parry_guard": "ตั้งท่าปัดป้อง",
+  "subtitles.white_scythe.parry_perfect": "ปัดป้องสมบูรณ์แบบ",
+  "subtitles.white_scythe.parry_shockwave": "คลื่นกระแทกปะทุ",
+  "subtitles.white_scythe.crescent_slash": "คลื่นเสี้ยวพุ่ง",
+  "subtitles.white_scythe.crescent_hit": "คลื่นเสี้ยวฟันโดน",
+  "subtitles.white_scythe.air_forged_judgment": "Air-Forged Judgment ฟาดลง",
+  "subtitles.white_scythe.recall_burst": "ผลึกถูกดูดกลับ"
 }

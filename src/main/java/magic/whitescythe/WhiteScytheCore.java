@@ -151,6 +151,7 @@ public final class WhiteScytheCore {
     public WhiteScytheCore(IEventBus modEventBus, ModContainer modContainer) {
         DATA_COMPONENTS.register(modEventBus);
         ATTACHMENTS.register(modEventBus);
+        ScytheSounds.SOUND_EVENTS.register(modEventBus);
         ITEMS.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);

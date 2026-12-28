@@ -1,11 +1,10 @@
 package magic.whitescythe.combat;
 
+import magic.whitescythe.ScytheSounds;
 import magic.whitescythe.config.WhiteScytheConfig;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -44,14 +43,7 @@ public final class CrescentSlashHandler {
         double range = Math.max(0.5, SkillTargeting.distanceToWall(level, eyePos, forward,
                 WhiteScytheConfig.CRESCENT_SLASH_RANGE.get(), player));
 
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.15f, 1.25f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.9f, 1.35f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.15f, 1.55f);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.95f, 1.45f);
+        ScytheSounds.play(level, player.position(), ScytheSounds.CRESCENT_SLASH, 1.3f, 1.0f);
 
         Set<UUID> alreadyHit = new HashSet<>();
         int steps = Math.max(1, (int) Math.ceil(range * 2.0));
@@ -97,8 +89,7 @@ public final class CrescentSlashHandler {
                     target.push(kb.x, kb.y, kb.z);
                     level.sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.5), target.getZ(),
                             6, 0.3, 0.3, 0.3, 0.12);
-                    level.playSound(null, target.getX(), target.getY(), target.getZ(),
-                            SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.7f, 1.4f);
+                    ScytheSounds.play(level, target.position(), ScytheSounds.CRESCENT_HIT, 1.0f, 1.0f);
                 }
             }
         }

@@ -37,5 +37,21 @@
   "message.white_scythe.parry_success": "✦ PERFECT PARRY! (+%s Charge) ✦",
   "message.white_scythe.parry_cooldown": "Parry is on cooldown (%ss)",
   "message.white_scythe.locked_tier": "Awaken this scythe to Tier %s at a Smithing Table to unlock this skill.",
-  "message.white_scythe.cooldown": "%s is on cooldown (%ss)"
+  "message.white_scythe.cooldown": "%s is on cooldown (%ss)",
+
+  "subtitles.white_scythe.scythe_swing": "Scythe swings",
+  "subtitles.white_scythe.scythe_slam": "Scythe slams",
+  "subtitles.white_scythe.scythe_hit": "Scythe cuts",
+  "subtitles.white_scythe.judgment_mark": "Judgment Mark rings",
+  "subtitles.white_scythe.crystal_launch": "Crystal breaks loose",
+  "subtitles.white_scythe.crystal_burst": "Crystal detonates",
+  "subtitles.white_scythe.crystal_burst_5": "Final Judgment strikes",
+  "subtitles.white_scythe.crystal_reform": "Crystals reform",
+  "subtitles.white_scythe.parry_guard": "Scythe guards",
+  "subtitles.white_scythe.parry_perfect": "Perfect Parry",
+  "subtitles.white_scythe.parry_shockwave": "Shockwave bursts",
+  "subtitles.white_scythe.crescent_slash": "Crescent Slash flies",
+  "subtitles.white_scythe.crescent_hit": "Crescent Slash cuts",
+  "subtitles.white_scythe.air_forged_judgment": "Air-Forged Judgment falls",
+  "subtitles.white_scythe.recall_burst": "Crystals are called back"
 }

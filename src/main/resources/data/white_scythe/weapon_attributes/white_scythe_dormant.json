@@ -12,7 +12,7 @@
         "upswing": 0.5,
         "animation": "bettercombat:two_handed_slash_horizontal_right",
         "swing_sound": {
-          "id": "bettercombat:scythe_slash",
+          "id": "white_scythe:scythe_swing",
           "pitch": 1.05
         }
       },
@@ -23,7 +23,7 @@
         "upswing": 0.5,
         "animation": "bettercombat:two_handed_slash_horizontal_left",
         "swing_sound": {
-          "id": "bettercombat:scythe_slash",
+          "id": "white_scythe:scythe_swing",
           "pitch": 0.95
         }
       },
@@ -34,8 +34,8 @@
         "upswing": 0.55,
         "animation": "bettercombat:two_handed_slam",
         "swing_sound": {
-          "id": "bettercombat:scythe_slash",
-          "pitch": 0.85
+          "id": "white_scythe:scythe_slam",
+          "pitch": 1.0
         }
       }
     ]
