@@ -3,6 +3,7 @@ package magic.whitescythe.combat;
 import magic.whitescythe.ScytheSounds;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.entity.CrystalPillarEntity;
+import magic.whitescythe.entity.JudgmentDomainEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,11 +20,12 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /**
- * Shift + Right-Click skill: Air-Forged Judgment (Tier 3: Transcendent).
+ * Shift + Right-Click skill: Air-Forged Judgment (Awakened and Transcendent).
  * - Expands a glowing white-cyan crystal ring + temporary Crystal Pillars around the wielder,
  *   slowing nearby foes and executing a wide AoE judgment cleave.
  * - Recall Burst: if blade crystals were detached (spentCubes > 0), recalls all of them back
  *   to the scythe for +20% bonus damage per recalled crystal!
+ * - The Transcendent scythe also claims the ground: its pillars stay as the border of a {@link JudgmentDomainEntity}.
  */
 public final class AirForgedJudgmentHandler {
     private static final DustParticleOptions WHITE_RING =
@@ -33,7 +35,7 @@ public final class AirForgedJudgmentHandler {
 
     private AirForgedJudgmentHandler() {}
 
-    public static void cast(ServerLevel level, Player player, int recalledCubes) {
+    public static void cast(ServerLevel level, Player player, int recalledCubes, boolean plantDomain) {
         double baseDamage = WhiteScytheConfig.AIR_FORGED_JUDGMENT_DAMAGE.get();
         double recallBonusPct = WhiteScytheConfig.RECALL_BURST_BONUS_PER_CUBE.get();
         double damage = baseDamage * (1.0 + Math.max(0, recalledCubes) * recallBonusPct);
@@ -71,8 +73,12 @@ public final class AirForgedJudgmentHandler {
         spawnRing(level, origin.add(0.0, 0.9, 0.0), radius, 48, WHITE_RING);
         spawnRing(level, origin.add(0.0, 1.5, 0.0), radius * 0.85, 36, CYAN_RING);
 
-        // Temporary glowing crystal pillars erupting around the perimeter (pure entity, zero block griefing)
-        CrystalPillarEntity.spawnRing(level, origin, radius * 0.88, 8, 2.4f + recalledCubes * 0.15f);
+        // Glowing crystal pillars erupting around the perimeter (pure entity, zero block griefing)
+        if (plantDomain) {
+            JudgmentDomainEntity.plant(level, player);
+        } else {
+            CrystalPillarEntity.spawnRing(level, origin, radius * 0.88, 8, 2.4f + recalledCubes * 0.15f);
+        }
 
         for (int i = 0; i < 8; i++) {
             double angle = (Math.PI * 2.0 * i) / 8.0;

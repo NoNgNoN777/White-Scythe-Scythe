@@ -1,0 +1,209 @@
+{
+    "format_version":  "1.8.0",
+    "animations":  {
+                       "idle":  {
+                                    "loop":  true,
+                                    "animation_length":  16,
+                                    "bones":  {
+                                                  "hero_cube_4_lower":  {
+                                                                            "position":  [
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 90) * 0.12",
+                                                                                             0
+                                                                                         ]
+                                                                        },
+                                                  "hero_cube_5_tip":  {
+                                                                          "position":  [
+                                                                                           0,
+                                                                                           "math.sin(query.anim_time * 67.5 + 90) * 0.15",
+                                                                                           0
+                                                                                       ]
+                                                                      }
+                                              }
+                                },
+                       "skill_slash":  {
+                                           "loop":  false,
+                                           "animation_length":  0.45,
+                                           "bones":  {
+                                                         "hero_cube_4_lower":  {
+                                                                                   "rotation":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.2":  [
+                                                                                                                0,
+                                                                                                                180,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 0,
+                                                                                                                 360,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                }
+                                                                               },
+                                                         "hero_cube_5_tip":  {
+                                                                                 "rotation":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.2":  [
+                                                                                                              0,
+                                                                                                              -180,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.45":  [
+                                                                                                               0,
+                                                                                                               -360,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              }
+                                                                             }
+                                                     }
+                                       },
+                       "skill_judgment":  {
+                                              "loop":  false,
+                                              "animation_length":  0.6,
+                                              "bones":  {
+                                                            "hero_cube_4_lower":  {
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ],
+                                                                                                    "0.3":  [
+                                                                                                                1.15,
+                                                                                                                1.15,
+                                                                                                                1.15
+                                                                                                            ],
+                                                                                                    "0.6":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ]
+                                                                                                }
+                                                                                  },
+                                                            "hero_cube_5_tip":  {
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ],
+                                                                                                  "0.3":  [
+                                                                                                              1.15,
+                                                                                                              1.15,
+                                                                                                              1.15
+                                                                                                          ],
+                                                                                                  "0.6":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ]
+                                                                                              }
+                                                                                }
+                                                        }
+                                          },
+                       "crystal_reform":  {
+                                              "loop":  false,
+                                              "animation_length":  0.4,
+                                              "bones":  {
+                                                            "hero_cube_4_lower":  {
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                0.2,
+                                                                                                                0.2,
+                                                                                                                0.2
+                                                                                                            ],
+                                                                                                    "0.28":  [
+                                                                                                                 1.15,
+                                                                                                                 1.15,
+                                                                                                                 1.15
+                                                                                                             ],
+                                                                                                    "0.4":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ]
+                                                                                                }
+                                                                                  },
+                                                            "hero_cube_5_tip":  {
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              0.2,
+                                                                                                              0.2,
+                                                                                                              0.2
+                                                                                                          ],
+                                                                                                  "0.28":  [
+                                                                                                               1.15,
+                                                                                                               1.15,
+                                                                                                               1.15
+                                                                                                           ],
+                                                                                                  "0.4":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ]
+                                                                                              }
+                                                                                }
+                                                        }
+                                          },
+                       "parry_stance":  {
+                                            "loop":  false,
+                                            "animation_length":  0.45,
+                                            "bones":  {
+                                                          "root":  {
+                                                                       "position":  {
+                                                                                        "0.0":  [
+                                                                                                    0,
+                                                                                                    0,
+                                                                                                    0
+                                                                                                ],
+                                                                                        "0.08":  [
+                                                                                                     -2,
+                                                                                                     2,
+                                                                                                     -2.5
+                                                                                                 ],
+                                                                                        "0.35":  [
+                                                                                                     -2,
+                                                                                                     2,
+                                                                                                     -2.5
+                                                                                                 ],
+                                                                                        "0.45":  [
+                                                                                                     0,
+                                                                                                     0,
+                                                                                                     0
+                                                                                                 ]
+                                                                                    },
+                                                                       "rotation":  {
+                                                                                        "0.0":  [
+                                                                                                    0,
+                                                                                                    0,
+                                                                                                    0
+                                                                                                ],
+                                                                                        "0.08":  [
+                                                                                                     18,
+                                                                                                     25,
+                                                                                                     58
+                                                                                                 ],
+                                                                                        "0.35":  [
+                                                                                                     18,
+                                                                                                     25,
+                                                                                                     58
+                                                                                                 ],
+                                                                                        "0.45":  [
+                                                                                                     0,
+                                                                                                     0,
+                                                                                                     0
+                                                                                                 ]
+                                                                                    }
+                                                                   }
+                                                      }
+                                        }
+                   }
+}

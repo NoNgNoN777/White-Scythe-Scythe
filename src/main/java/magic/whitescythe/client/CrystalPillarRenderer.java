@@ -3,7 +3,6 @@ package magic.whitescythe.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.entity.CrystalPillarEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,11 +14,10 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 /**
- * Renders a rising, tapered emissive white-cyan crystal obelisk for Stage 5 & Air-Forged Judgment.
+ * Renders a rising, tapered emissive white-cyan crystal obelisk for Stage 5, Air-Forged Judgment and the Judgment Domain.
  */
 public class CrystalPillarRenderer extends EntityRenderer<CrystalPillarEntity> {
-    private static final ResourceLocation TEXTURE =
-            WhiteScytheCore.id("textures/item/white_scythe_07.png");
+    private static final ResourceLocation TEXTURE = CrystalShapes.TEXTURE;
 
     public CrystalPillarRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -28,13 +26,17 @@ public class CrystalPillarRenderer extends EntityRenderer<CrystalPillarEntity> {
     @Override
     public void render(CrystalPillarEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        float age = entity.tickCount + partialTick;
-        float life = Math.max(10.0f, entity.getLifetime());
+        float age = entity.tickCount + partialTick - entity.getDelay();
+        if (age <= 0.0f) {
+            return;
+        }
+        float left = entity.getEndAt() - entity.level().getGameTime() - partialTick;
+        float fadeTicks = entity.isPlanted() ? 20.0f : 8.0f;
 
-        // Fast erupt (0..4 ticks), hold, then smooth dissolve (last 8 ticks)
+        // Fast erupt (0..4 ticks), hold, then smooth dissolve
         float rise = Math.min(1.0f, age / 4.0f);
         rise = 1.0f - (1.0f - rise) * (1.0f - rise); // ease-out quad
-        float fade = (age > life - 8.0f) ? Math.max(0.0f, (life - age) / 8.0f) : 1.0f;
+        float fade = Math.max(0.0f, Math.min(1.0f, left / fadeTicks));
         if (fade <= 0.01f) {
             return;
         }
@@ -45,9 +47,10 @@ public class CrystalPillarRenderer extends EntityRenderer<CrystalPillarEntity> {
         int alpha = (int) (225 * fade);
 
         poseStack.pushPose();
+        poseStack.translate(0.0f, -0.12f, 0.0f); // rooted, so a leaning base shows no gap
         poseStack.mulPose(Axis.XP.rotationDegrees(entity.getTiltX()));
         poseStack.mulPose(Axis.ZP.rotationDegrees(entity.getTiltZ()));
-        poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot() + age * 1.5f));
+        poseStack.mulPose(Axis.YP.rotationDegrees(entity.getYRot() + (entity.isPlanted() ? 0.0f : age * 1.5f)));
 
         // Cyan-white crystal facet tile [16,0..32,16]
         float u0 = 16.0f / 64.0f;

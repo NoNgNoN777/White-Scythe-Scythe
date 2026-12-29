@@ -8,6 +8,7 @@ import magic.whitescythe.combat.CrescentSlashHandler;
 import magic.whitescythe.combat.ScytheCooldowns;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.entity.JudgmentCubeEntity;
+import magic.whitescythe.entity.OrbitalCrystalEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -48,11 +49,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * White Scythe — Scythe of Judgment (Design #7: Crystalline Air-Forged).
- * Supports 3 Awakening Tiers:
- *  - Tier 1 (Dormant): Starter (7.0 DMG, 800 dur, Passive Stages 1-2, Parry 60% DR +1 hit)
- *  - Tier 2 (Awakened): Mid-Game (9.5 DMG, 1800 dur, Passive Stages 1-5, Crescent Slash, Parry 100% +3 hits)
- *  - Tier 3 (Transcendent): Endgame (12.0 DMG, 3000 dur, All skills + Air-Forged Judgment + Recall Burst + Pillars + Overcharge)
+ * White Scythe — Scythe of Judgment. One class for the 3 Awakening Tiers; {@link ScytheTier} says what each can do.
  */
 public class WhiteScytheItem extends SwordItem implements GeoItem {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -115,7 +112,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             @Override
             public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
                 if (this.renderer == null) {
-                    this.renderer = new WhiteScytheRenderer();
+                    this.renderer = new WhiteScytheRenderer(scytheTier);
                 }
                 return this.renderer;
             }
@@ -153,6 +150,9 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 && stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L) != serverLevel.getGameTime()) {
             ScytheSounds.play(serverLevel, target.position(), ScytheSounds.SCYTHE_HIT,
                     1.0f, 0.95f + serverLevel.random.nextFloat() * 0.1f);
+            if (this.scytheTier.hasOrbitalJudgment && target.isAlive()) {
+                OrbitalCrystalEntity.launchOne(serverLevel, player, target);
+            }
             awardComboHits(stack, serverLevel, player, target, 1, false);
         }
         return result;
@@ -206,6 +206,9 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                                 Component.translatable("message.white_scythe.combo_finisher",
                                         formatNum(bonusDmg)).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
                                 true);
+                        if (this.scytheTier.hasOrbitalJudgment) {
+                            OrbitalCrystalEntity.summon(serverLevel, player);
+                        }
                     } else {
                         player.displayClientMessage(
                                 Component.translatable("message.white_scythe.combo_stage",
@@ -292,7 +295,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             if (!this.scytheTier.hasAirForgedJudgment) {
                 if (explain) {
                     player.displayClientMessage(
-                            Component.translatable("message.white_scythe.locked_tier", 3)
+                            Component.translatable("message.white_scythe.locked_tier", 2)
                                     .withStyle(ChatFormatting.GRAY),
                             true);
                 }
@@ -320,11 +323,11 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
             }
 
-            AirForgedJudgmentHandler.cast(serverLevel, player, spent);
+            AirForgedJudgmentHandler.cast(serverLevel, player, spent, this.scytheTier.hasJudgmentDomain);
             triggerAnim(player, animId, "skill", "skill_judgment");
             player.swing(hand, true);
 
-            int cdTicks = WhiteScytheConfig.AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS.get() * 20;
+            int cdTicks = judgmentCooldownSeconds() * 20;
             if (!player.getAbilities().instabuild && cdTicks > 0) {
                 cooldowns.withJudgmentUntil(now + cdTicks).saveTo(player);
                 player.getCooldowns().addCooldown(this, 10);
@@ -367,6 +370,13 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             stack.hurtAndBreak(1, player, slot);
             return InteractionResultHolder.success(stack);
         }
+    }
+
+    /** The domain outlasts a plain Air-Forged Judgment, so the tier that plants it waits longer. */
+    private int judgmentCooldownSeconds() {
+        return WhiteScytheConfig.getOrDefault(this.scytheTier.hasJudgmentDomain
+                ? WhiteScytheConfig.DOMAIN_COOLDOWN_SECONDS
+                : WhiteScytheConfig.AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS);
     }
 
     private boolean isSkillReady(Player player, ScytheCooldowns cooldowns, long now) {
@@ -495,15 +505,25 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                             configNum(WhiteScytheConfig.PASSIVE_STAGE5_DAMAGE)))
                     .withStyle(ChatFormatting.WHITE));
 
+            if (this.scytheTier.hasOrbitalJudgment) {
+                tooltip.add(Component.translatable("tooltip.white_scythe.orbital.title")
+                        .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+                tooltip.add(Component.translatable("tooltip.white_scythe.orbital.desc",
+                                OrbitalCrystalEntity.COUNT,
+                                WhiteScytheConfig.getOrDefault(WhiteScytheConfig.ORBITAL_DURATION_SECONDS),
+                                configNum(WhiteScytheConfig.ORBITAL_DAMAGE),
+                                configPercent(WhiteScytheConfig.ORBITAL_DAMAGE_BONUS),
+                                configPercent(WhiteScytheConfig.ORBITAL_DAMAGE_REDUCTION))
+                        .withStyle(ChatFormatting.WHITE));
+            }
+
             tooltip.add(Component.translatable("tooltip.white_scythe.parry.title",
                             Component.keybind("key.white_scythe.parry"))
                     .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             tooltip.add(Component.translatable(
-                    this.scytheTier == ScytheTier.DORMANT
-                            ? "tooltip.white_scythe.parry.desc_dormant"
-                            : (this.scytheTier == ScytheTier.AWAKENED
-                                    ? "tooltip.white_scythe.parry.desc_awakened"
-                                    : "tooltip.white_scythe.parry.desc_transcendent"))
+                    this.scytheTier.parryCounterWave
+                            ? "tooltip.white_scythe.parry.desc_shockwave"
+                            : "tooltip.white_scythe.parry.desc_dormant")
                     .withStyle(ChatFormatting.WHITE));
 
             if (this.scytheTier.hasCrescentSlash) {
@@ -522,7 +542,18 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 tooltip.add(Component.translatable("tooltip.white_scythe.shift_right_click.desc",
                                 formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_DAMAGE)),
                                 formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_RADIUS)),
-                                WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS))
+                                judgmentCooldownSeconds())
+                        .withStyle(ChatFormatting.WHITE));
+            }
+
+            if (this.scytheTier.hasJudgmentDomain) {
+                tooltip.add(Component.translatable("tooltip.white_scythe.domain.title")
+                        .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+                tooltip.add(Component.translatable("tooltip.white_scythe.domain.desc",
+                                configNum(WhiteScytheConfig.DOMAIN_RADIUS),
+                                WhiteScytheConfig.getOrDefault(WhiteScytheConfig.DOMAIN_DURATION_SECONDS),
+                                configPercent(WhiteScytheConfig.DOMAIN_VULNERABILITY),
+                                configPercent(WhiteScytheConfig.DOMAIN_EROSION_RATIO))
                         .withStyle(ChatFormatting.WHITE));
             }
         } else {
@@ -533,6 +564,10 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
 
     private static String configNum(ModConfigSpec.DoubleValue value) {
         return formatNum(WhiteScytheConfig.getOrDefault(value));
+    }
+
+    private static int configPercent(ModConfigSpec.DoubleValue value) {
+        return (int) Math.round(WhiteScytheConfig.getOrDefault(value) * 100.0);
     }
 
     private static String formatNum(double val) {

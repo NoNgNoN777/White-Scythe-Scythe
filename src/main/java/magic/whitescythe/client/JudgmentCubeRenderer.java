@@ -3,7 +3,6 @@ package magic.whitescythe.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.entity.JudgmentCubeEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,8 +18,7 @@ import org.joml.Matrix4f;
  * Uses fullbright emissive rendering so it glows in the dark and triggers Iris Shaders Bloom.
  */
 public class JudgmentCubeRenderer extends EntityRenderer<JudgmentCubeEntity> {
-    private static final ResourceLocation TEXTURE =
-            WhiteScytheCore.id("textures/item/white_scythe_07.png");
+    private static final ResourceLocation TEXTURE = CrystalShapes.TEXTURE;
 
     public JudgmentCubeRenderer(EntityRendererProvider.Context context) {
         super(context);

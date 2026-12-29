@@ -25,6 +25,17 @@ public final class WhiteScytheConfig {
     public static final ModConfigSpec.IntValue AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS;
     public static final ModConfigSpec.DoubleValue RECALL_BURST_BONUS_PER_CUBE;
 
+    public static final ModConfigSpec.DoubleValue ORBITAL_DAMAGE;
+    public static final ModConfigSpec.IntValue ORBITAL_DURATION_SECONDS;
+    public static final ModConfigSpec.DoubleValue ORBITAL_DAMAGE_REDUCTION;
+    public static final ModConfigSpec.DoubleValue ORBITAL_DAMAGE_BONUS;
+
+    public static final ModConfigSpec.DoubleValue DOMAIN_RADIUS;
+    public static final ModConfigSpec.IntValue DOMAIN_DURATION_SECONDS;
+    public static final ModConfigSpec.IntValue DOMAIN_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.DoubleValue DOMAIN_VULNERABILITY;
+    public static final ModConfigSpec.DoubleValue DOMAIN_EROSION_RATIO;
+
     public static final ModConfigSpec.IntValue PARRY_WINDOW_TICKS;
     public static final ModConfigSpec.IntValue PARRY_SUCCESS_COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue PARRY_WHIFF_COOLDOWN_SECONDS;
@@ -88,11 +99,44 @@ public final class WhiteScytheConfig {
                 .comment("Duration (in seconds) of Slowness II applied by Air-Forged Judgment.")
                 .defineInRange("slownessSeconds", 3, 0, 60);
         AIR_FORGED_JUDGMENT_COOLDOWN_SECONDS = builder
-                .comment("Cooldown (in seconds) of Air-Forged Judgment.")
+                .comment("Cooldown (in seconds) of Air-Forged Judgment (Awakened). The Transcendent scythe uses judgment_domain.cooldownSeconds.")
                 .defineInRange("cooldownSeconds", 18, 0, 300);
         RECALL_BURST_BONUS_PER_CUBE = builder
                 .comment("Bonus damage multiplier per spent crystal recalled during Air-Forged Judgment (0.20 = +20% per cube).")
                 .defineInRange("recallBurstBonusPerCube", 0.20, 0.0, 2.0);
+        builder.pop();
+
+        builder.push("orbital_judgment");
+        ORBITAL_DAMAGE = builder
+                .comment("Transcendent scythe: magic damage of each of the 5 crystals that follow your swings after the 15-hit finisher.")
+                .defineInRange("crystalDamage", 8.0, 0.0, 500.0);
+        ORBITAL_DURATION_SECONDS = builder
+                .comment("Seconds the crystals circle the wielder before they fade.")
+                .defineInRange("durationSeconds", 15, 1, 120);
+        ORBITAL_DAMAGE_REDUCTION = builder
+                .comment("Share of incoming damage removed while at least one crystal circles the wielder (0.20 = -20%).")
+                .defineInRange("damageReduction", 0.20, 0.0, 0.9);
+        ORBITAL_DAMAGE_BONUS = builder
+                .comment("Extra damage dealt while at least one crystal circles the wielder (0.20 = +20%).")
+                .defineInRange("damageBonus", 0.20, 0.0, 2.0);
+        builder.pop();
+
+        builder.push("judgment_domain");
+        DOMAIN_RADIUS = builder
+                .comment("Transcendent scythe: radius (in blocks) of the Judgment Domain planted by Shift + Right-Click.")
+                .defineInRange("radius", 7.0, 6.0, 8.0);
+        DOMAIN_DURATION_SECONDS = builder
+                .comment("Seconds the Judgment Domain stays.")
+                .defineInRange("durationSeconds", 15, 1, 120);
+        DOMAIN_COOLDOWN_SECONDS = builder
+                .comment("Cooldown (in seconds) of Shift + Right-Click on the Transcendent scythe.")
+                .defineInRange("cooldownSeconds", 25, 0, 300);
+        DOMAIN_VULNERABILITY = builder
+                .comment("Extra damage foes in the domain take from every source, allies included (0.15 = +15%).")
+                .defineInRange("vulnerability", 0.15, 0.0, 2.0);
+        DOMAIN_EROSION_RATIO = builder
+                .comment("Judgment Erosion: magic damage per second as a share of the wielder's current attack damage (0.12 = 12%).")
+                .defineInRange("erosionRatio", 0.12, 0.10, 0.15);
         builder.pop();
 
         builder.push("parry");

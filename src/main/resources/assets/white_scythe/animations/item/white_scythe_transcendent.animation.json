@@ -1,0 +1,1549 @@
+{
+    "format_version":  "1.8.0",
+    "animations":  {
+                       "idle":  {
+                                    "loop":  true,
+                                    "animation_length":  16,
+                                    "bones":  {
+                                                  "hero_cube_1_shoulder":  {
+                                                                               "position":  [
+                                                                                                0,
+                                                                                                "math.sin(query.anim_time * 90) * 0.45 + math.sin(query.anim_time * 67.5 + 77) * 0.16",
+                                                                                                0
+                                                                                            ],
+                                                                               "rotation":  [
+                                                                                                "math.sin(query.anim_time * 90 + 20) * 6",
+                                                                                                "query.anim_time * 45",
+                                                                                                "math.cos(query.anim_time * 90) * 5"
+                                                                                            ]
+                                                                           },
+                                                  "hero_cube_2_upper":  {
+                                                                            "position":  [
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 90 + 55) * 0.55 + math.sin(query.anim_time * 45 + 154) * 0.19",
+                                                                                             0
+                                                                                         ],
+                                                                            "rotation":  [
+                                                                                             "math.cos(query.anim_time * 90 + 40) * 7",
+                                                                                             "-query.anim_time * 45",
+                                                                                             "math.sin(query.anim_time * 90 + 30) * 6"
+                                                                                         ]
+                                                                        },
+                                                  "hero_cube_3_mid":  {
+                                                                          "position":  [
+                                                                                           0,
+                                                                                           "math.sin(query.anim_time * 90 + 110) * 0.6 + math.sin(query.anim_time * 112.5 + 231) * 0.21",
+                                                                                           0
+                                                                                       ],
+                                                                          "rotation":  [
+                                                                                           "math.sin(query.anim_time * 90 + 90) * 8",
+                                                                                           "query.anim_time * 67.5",
+                                                                                           "math.cos(query.anim_time * 90 + 60) * 7"
+                                                                                       ]
+                                                                      },
+                                                  "hero_cube_4_lower":  {
+                                                                            "position":  [
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 90 + 165) * 0.65 + math.sin(query.anim_time * 22.5 + 308) * 0.23",
+                                                                                             0
+                                                                                         ],
+                                                                            "rotation":  [
+                                                                                             "math.cos(query.anim_time * 90 + 140) * 9",
+                                                                                             "-query.anim_time * 67.5",
+                                                                                             "math.sin(query.anim_time * 90 + 120) * 8"
+                                                                                         ]
+                                                                        },
+                                                  "hero_cube_5_tip":  {
+                                                                          "position":  [
+                                                                                           0,
+                                                                                           "math.sin(query.anim_time * 90 + 220) * 0.7 + math.sin(query.anim_time * 67.5 + 25) * 0.24",
+                                                                                           0
+                                                                                       ],
+                                                                          "rotation":  [
+                                                                                           "math.sin(query.anim_time * 90 + 200) * 10",
+                                                                                           "query.anim_time * 90",
+                                                                                           "math.cos(query.anim_time * 90 + 180) * 9"
+                                                                                       ]
+                                                                      },
+                                                  "hero_cube_top":  {
+                                                                        "position":  [
+                                                                                         "math.cos(query.anim_time * 90 + 45) * 0.25 + math.sin(query.anim_time * 45 + 102) * 0.09",
+                                                                                         "math.sin(query.anim_time * 90 + 80) * 0.65 + math.sin(query.anim_time * 112.5 + 179) * 0.23",
+                                                                                         0
+                                                                                     ],
+                                                                        "rotation":  [
+                                                                                         "math.sin(query.anim_time * 90) * 12",
+                                                                                         "query.anim_time * 90",
+                                                                                         "math.cos(query.anim_time * 90) * 10"
+                                                                                     ]
+                                                                    },
+                                                  "hero_cube_under":  {
+                                                                          "position":  [
+                                                                                           "math.sin(query.anim_time * 90 + 150) * 0.2 + math.sin(query.anim_time * 22.5 + 256) * 0.07",
+                                                                                           "math.sin(query.anim_time * 90 + 260) * 0.5 + math.sin(query.anim_time * 67.5 + 333) * 0.17",
+                                                                                           0
+                                                                                       ],
+                                                                          "rotation":  [
+                                                                                           "math.cos(query.anim_time * 90 + 70) * 10",
+                                                                                           "-query.anim_time * 90",
+                                                                                           "math.sin(query.anim_time * 90 + 90) * 10"
+                                                                                       ]
+                                                                      },
+                                                  "spike_upper_right":  {
+                                                                            "position":  [
+                                                                                             "math.sin(query.anim_time * 90 + 30) * 0.25 + math.sin(query.anim_time * 45 + 50) * 0.09",
+                                                                                             "math.sin(query.anim_time * 90 + 30) * 0.35 + math.sin(query.anim_time * 112.5 + 127) * 0.12",
+                                                                                             0
+                                                                                         ],
+                                                                            "rotation":  [
+                                                                                             0,
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 90 + 30) * 3.5"
+                                                                                         ]
+                                                                        },
+                                                  "spike_mid_right":  {
+                                                                          "position":  [
+                                                                                           "math.sin(query.anim_time * 90 + 100) * 0.3 + math.sin(query.anim_time * 22.5 + 204) * 0.10",
+                                                                                           "math.cos(query.anim_time * 90 + 100) * 0.25 + math.sin(query.anim_time * 67.5 + 281) * 0.09",
+                                                                                           0
+                                                                                       ],
+                                                                          "rotation":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           "math.cos(query.anim_time * 90 + 100) * 4"
+                                                                                       ]
+                                                                      },
+                                                  "drift_lower_right":  {
+                                                                            "position":  [
+                                                                                             "math.cos(query.anim_time * 90 + 170) * 0.3 + math.sin(query.anim_time * 45 + 358) * 0.10",
+                                                                                             "math.sin(query.anim_time * 90 + 170) * 0.4 + math.sin(query.anim_time * 112.5 + 75) * 0.14",
+                                                                                             0
+                                                                                         ],
+                                                                            "rotation":  [
+                                                                                             0,
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 90 + 170) * 5"
+                                                                                         ]
+                                                                        },
+                                                  "wisp_top_arc":  {
+                                                                       "position":  [
+                                                                                        0,
+                                                                                        "math.sin(query.anim_time * 90 + 130) * 0.45 + math.sin(query.anim_time * 22.5 + 152) * 0.16",
+                                                                                        0
+                                                                                    ],
+                                                                       "rotation":  [
+                                                                                        0,
+                                                                                        0,
+                                                                                        "math.sin(query.anim_time * 90 + 130) * 4"
+                                                                                    ]
+                                                                   },
+                                                  "wisp_inner_arc":  {
+                                                                         "position":  [
+                                                                                          0,
+                                                                                          "math.sin(query.anim_time * 90 + 210) * 0.4 + math.sin(query.anim_time * 67.5 + 229) * 0.14",
+                                                                                          0
+                                                                                      ],
+                                                                         "rotation":  [
+                                                                                          0,
+                                                                                          0,
+                                                                                          "math.cos(query.anim_time * 90 + 210) * 4.5"
+                                                                                      ]
+                                                                     },
+                                                  "wisp_outer_left":  {
+                                                                          "position":  [
+                                                                                           "math.sin(query.anim_time * 90 + 280) * 0.25 + math.sin(query.anim_time * 45 + 306) * 0.09",
+                                                                                           "math.cos(query.anim_time * 90 + 280) * 0.45 + math.sin(query.anim_time * 112.5 + 23) * 0.16",
+                                                                                           0
+                                                                                       ],
+                                                                          "rotation":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           "math.sin(query.anim_time * 90 + 280) * 5"
+                                                                                       ]
+                                                                      },
+                                                  "tip_blade":  {
+                                                                    "position":  [
+                                                                                     0,
+                                                                                     "math.sin(query.anim_time * 90 + 320) * 0.22 + math.sin(query.anim_time * 22.5 + 100) * 0.08",
+                                                                                     0
+                                                                                 ],
+                                                                    "rotation":  [
+                                                                                     0,
+                                                                                     0,
+                                                                                     "math.sin(query.anim_time * 90 + 320) * 2"
+                                                                                 ]
+                                                                },
+                                                  "transcendent_halo":  {
+                                                                            "position":  [
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 67.5 + 70) * 0.3",
+                                                                                             0
+                                                                                         ],
+                                                                            "rotation":  [
+                                                                                             "math.sin(query.anim_time * 45) * 6",
+                                                                                             "math.sin(query.anim_time * 67.5 + 50) * 6",
+                                                                                             "query.anim_time * 45"
+                                                                                         ]
+                                                                        },
+                                                  "transcendent_wing_arc":  {
+                                                                                "position":  [
+                                                                                                 0,
+                                                                                                 "math.sin(query.anim_time * 90 + 40) * 0.42 + math.sin(query.anim_time * 22.5 + 61) * 0.2",
+                                                                                                 0
+                                                                                             ],
+                                                                                "rotation":  [
+                                                                                                 0,
+                                                                                                 "math.sin(query.anim_time * 45 + 47) * 5",
+                                                                                                 "math.sin(query.anim_time * 67.5 + 40) * 3"
+                                                                                             ]
+                                                                            },
+                                                  "transcendent_core":  {
+                                                                            "position":  [
+                                                                                             "math.sin(query.anim_time * 45 + 200) * 0.2",
+                                                                                             "math.sin(query.anim_time * 112.5) * 0.45",
+                                                                                             0
+                                                                                         ],
+                                                                            "rotation":  [
+                                                                                             "query.anim_time * 45",
+                                                                                             "query.anim_time * 90",
+                                                                                             "math.sin(query.anim_time * 90) * 15"
+                                                                                         ]
+                                                                        },
+                                                  "transcendent_fins":  {
+                                                                            "position":  [
+                                                                                             0,
+                                                                                             "math.sin(query.anim_time * 90 + 320) * 0.22 + math.sin(query.anim_time * 22.5 + 100) * 0.08",
+                                                                                             0
+                                                                                         ]
+                                                                        }
+                                              }
+                                },
+                       "skill_slash":  {
+                                           "loop":  false,
+                                           "animation_length":  0.55,
+                                           "bones":  {
+                                                         "hero_cube_1_shoulder":  {
+                                                                                      "position":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.18":  [
+                                                                                                                    -1,
+                                                                                                                    1.4,
+                                                                                                                    0.5
+                                                                                                                ],
+                                                                                                       "0.55":  [
+                                                                                                                    0,
+                                                                                                                    0,
+                                                                                                                    0
+                                                                                                                ]
+                                                                                                   },
+                                                                                      "rotation":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.25":  [
+                                                                                                                    15,
+                                                                                                                    220,
+                                                                                                                    -18
+                                                                                                                ],
+                                                                                                       "0.55":  [
+                                                                                                                    0,
+                                                                                                                    360,
+                                                                                                                    0
+                                                                                                                ]
+                                                                                                   }
+                                                                                  },
+                                                         "hero_cube_2_upper":  {
+                                                                                   "position":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.18":  [
+                                                                                                                 0.6,
+                                                                                                                 1.8,
+                                                                                                                 -0.6
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                },
+                                                                                   "rotation":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.25":  [
+                                                                                                                 -18,
+                                                                                                                 -240,
+                                                                                                                 20
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 -360,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                }
+                                                                               },
+                                                         "hero_cube_3_mid":  {
+                                                                                 "position":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.18":  [
+                                                                                                               1.5,
+                                                                                                               1.6,
+                                                                                                               0.7
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              },
+                                                                                 "rotation":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.25":  [
+                                                                                                               22,
+                                                                                                               260,
+                                                                                                               16
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               360,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              }
+                                                                             },
+                                                         "hero_cube_4_lower":  {
+                                                                                   "position":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.18":  [
+                                                                                                                 2.1,
+                                                                                                                 0.9,
+                                                                                                                 -0.7
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                },
+                                                                                   "rotation":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.25":  [
+                                                                                                                 -20,
+                                                                                                                 -280,
+                                                                                                                 -20
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 -360,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                }
+                                                                               },
+                                                         "hero_cube_5_tip":  {
+                                                                                 "position":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.18":  [
+                                                                                                               2.6,
+                                                                                                               0.2,
+                                                                                                               0.6
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              },
+                                                                                 "rotation":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.25":  [
+                                                                                                               25,
+                                                                                                               300,
+                                                                                                               24
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               360,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              }
+                                                                             },
+                                                         "hero_cube_top":  {
+                                                                               "position":  {
+                                                                                                "0.0":  [
+                                                                                                            0,
+                                                                                                            0,
+                                                                                                            0
+                                                                                                        ],
+                                                                                                "0.18":  [
+                                                                                                             0.2,
+                                                                                                             2.4,
+                                                                                                             0
+                                                                                                         ],
+                                                                                                "0.55":  [
+                                                                                                             0,
+                                                                                                             0,
+                                                                                                             0
+                                                                                                         ]
+                                                                                            },
+                                                                               "rotation":  {
+                                                                                                "0.0":  [
+                                                                                                            0,
+                                                                                                            0,
+                                                                                                            0
+                                                                                                        ],
+                                                                                                "0.25":  [
+                                                                                                             30,
+                                                                                                             270,
+                                                                                                             0
+                                                                                                         ],
+                                                                                                "0.55":  [
+                                                                                                             0,
+                                                                                                             360,
+                                                                                                             0
+                                                                                                         ]
+                                                                                            }
+                                                                           },
+                                                         "hero_cube_under":  {
+                                                                                 "position":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.18":  [
+                                                                                                               0.4,
+                                                                                                               -1.6,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              },
+                                                                                 "rotation":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.25":  [
+                                                                                                               -30,
+                                                                                                               -270,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               -360,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              }
+                                                                             },
+                                                         "spike_upper_right":  {
+                                                                                   "position":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.18":  [
+                                                                                                                 -1.8,
+                                                                                                                 1.8,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                }
+                                                                               },
+                                                         "spike_mid_right":  {
+                                                                                 "position":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.18":  [
+                                                                                                               -2,
+                                                                                                               0.6,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                  "0.55":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ]
+                                                                                              }
+                                                                             },
+                                                         "tip_blade":  {
+                                                                           "position":  {
+                                                                                            "0.0":  [
+                                                                                                        0,
+                                                                                                        0,
+                                                                                                        0
+                                                                                                    ],
+                                                                                            "0.18":  [
+                                                                                                         1.6,
+                                                                                                         -1,
+                                                                                                         0
+                                                                                                     ],
+                                                                                            "0.55":  [
+                                                                                                         0,
+                                                                                                         0,
+                                                                                                         0
+                                                                                                     ]
+                                                                                        }
+                                                                       },
+                                                         "transcendent_halo":  {
+                                                                                   "rotation":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.25":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 220
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 360
+                                                                                                             ]
+                                                                                                },
+                                                                                   "scale":  {
+                                                                                                 "0.0":  [
+                                                                                                             1,
+                                                                                                             1,
+                                                                                                             1
+                                                                                                         ],
+                                                                                                 "0.2":  [
+                                                                                                             1.2,
+                                                                                                             1.2,
+                                                                                                             1.2
+                                                                                                         ],
+                                                                                                 "0.55":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ]
+                                                                                             }
+                                                                               },
+                                                         "transcendent_core":  {
+                                                                                   "scale":  {
+                                                                                                 "0.0":  [
+                                                                                                             1,
+                                                                                                             1,
+                                                                                                             1
+                                                                                                         ],
+                                                                                                 "0.2":  [
+                                                                                                             1.35,
+                                                                                                             1.35,
+                                                                                                             1.35
+                                                                                                         ],
+                                                                                                 "0.55":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ]
+                                                                                             }
+                                                                               },
+                                                         "transcendent_wing_arc":  {
+                                                                                       "position":  {
+                                                                                                        "0.0":  [
+                                                                                                                    0,
+                                                                                                                    0,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                        "0.22":  [
+                                                                                                                     0,
+                                                                                                                     1.1,
+                                                                                                                     0
+                                                                                                                 ],
+                                                                                                        "0.55":  [
+                                                                                                                     0,
+                                                                                                                     0,
+                                                                                                                     0
+                                                                                                                 ]
+                                                                                                    }
+                                                                                   },
+                                                         "transcendent_fins":  {
+                                                                                   "position":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.18":  [
+                                                                                                                 1.6,
+                                                                                                                 -1,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                    "0.55":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                }
+                                                                               }
+                                                     }
+                                       },
+                       "skill_judgment":  {
+                                              "loop":  false,
+                                              "animation_length":  1.1,
+                                              "bones":  {
+                                                            "hero_cube_1_shoulder":  {
+                                                                                         "position":  {
+                                                                                                          "0.0":  [
+                                                                                                                      0,
+                                                                                                                      0,
+                                                                                                                      0
+                                                                                                                  ],
+                                                                                                          "0.3":  [
+                                                                                                                      -2.2,
+                                                                                                                      2.4,
+                                                                                                                      1.2
+                                                                                                                  ],
+                                                                                                          "0.7":  [
+                                                                                                                      -2.6,
+                                                                                                                      2.8,
+                                                                                                                      1.5
+                                                                                                                  ],
+                                                                                                          "1.1":  [
+                                                                                                                      0,
+                                                                                                                      0,
+                                                                                                                      0
+                                                                                                                  ]
+                                                                                                      },
+                                                                                         "rotation":  {
+                                                                                                          "0.0":  [
+                                                                                                                      0,
+                                                                                                                      0,
+                                                                                                                      0
+                                                                                                                  ],
+                                                                                                          "0.55":  [
+                                                                                                                       30,
+                                                                                                                       540,
+                                                                                                                       -30
+                                                                                                                   ],
+                                                                                                          "1.1":  [
+                                                                                                                      0,
+                                                                                                                      720,
+                                                                                                                      0
+                                                                                                                  ]
+                                                                                                      },
+                                                                                         "scale":  {
+                                                                                                       "0.0":  [
+                                                                                                                   1,
+                                                                                                                   1,
+                                                                                                                   1
+                                                                                                               ],
+                                                                                                       "0.45":  [
+                                                                                                                    1.22,
+                                                                                                                    1.22,
+                                                                                                                    1.22
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   1,
+                                                                                                                   1,
+                                                                                                                   1
+                                                                                                               ]
+                                                                                                   }
+                                                                                     },
+                                                            "hero_cube_2_upper":  {
+                                                                                      "position":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.3":  [
+                                                                                                                   1.2,
+                                                                                                                   3,
+                                                                                                                   -1.4
+                                                                                                               ],
+                                                                                                       "0.7":  [
+                                                                                                                   1.6,
+                                                                                                                   3.4,
+                                                                                                                   -1.6
+                                                                                                               ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ]
+                                                                                                   },
+                                                                                      "rotation":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.55":  [
+                                                                                                                    -35,
+                                                                                                                    -540,
+                                                                                                                    35
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   -720,
+                                                                                                                   0
+                                                                                                               ]
+                                                                                                   },
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1.22,
+                                                                                                                 1.22,
+                                                                                                                 1.22
+                                                                                                             ],
+                                                                                                    "1.1":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ]
+                                                                                                }
+                                                                                  },
+                                                            "hero_cube_3_mid":  {
+                                                                                    "position":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.3":  [
+                                                                                                                 2.8,
+                                                                                                                 2.4,
+                                                                                                                 1.4
+                                                                                                             ],
+                                                                                                     "0.7":  [
+                                                                                                                 3.2,
+                                                                                                                 2.8,
+                                                                                                                 1.6
+                                                                                                             ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 },
+                                                                                    "rotation":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.55":  [
+                                                                                                                  40,
+                                                                                                                  600,
+                                                                                                                  25
+                                                                                                              ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 720,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 },
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ],
+                                                                                                  "0.45":  [
+                                                                                                               1.25,
+                                                                                                               1.25,
+                                                                                                               1.25
+                                                                                                           ],
+                                                                                                  "1.1":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ]
+                                                                                              }
+                                                                                },
+                                                            "hero_cube_4_lower":  {
+                                                                                      "position":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.3":  [
+                                                                                                                   3.4,
+                                                                                                                   1.2,
+                                                                                                                   -1.3
+                                                                                                               ],
+                                                                                                       "0.7":  [
+                                                                                                                   3.8,
+                                                                                                                   1.4,
+                                                                                                                   -1.5
+                                                                                                               ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ]
+                                                                                                   },
+                                                                                      "rotation":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.55":  [
+                                                                                                                    -40,
+                                                                                                                    -600,
+                                                                                                                    -30
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   -720,
+                                                                                                                   0
+                                                                                                               ]
+                                                                                                   },
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1.25,
+                                                                                                                 1.25,
+                                                                                                                 1.25
+                                                                                                             ],
+                                                                                                    "1.1":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ]
+                                                                                                }
+                                                                                  },
+                                                            "hero_cube_5_tip":  {
+                                                                                    "position":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.3":  [
+                                                                                                                 4,
+                                                                                                                 -0.4,
+                                                                                                                 1.2
+                                                                                                             ],
+                                                                                                     "0.7":  [
+                                                                                                                 4.4,
+                                                                                                                 -0.6,
+                                                                                                                 1.4
+                                                                                                             ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 },
+                                                                                    "rotation":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.55":  [
+                                                                                                                  45,
+                                                                                                                  660,
+                                                                                                                  35
+                                                                                                              ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 720,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 },
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ],
+                                                                                                  "0.45":  [
+                                                                                                               1.28,
+                                                                                                               1.28,
+                                                                                                               1.28
+                                                                                                           ],
+                                                                                                  "1.1":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ]
+                                                                                              }
+                                                                                },
+                                                            "hero_cube_top":  {
+                                                                                  "position":  {
+                                                                                                   "0.0":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                   "0.35":  [
+                                                                                                                0,
+                                                                                                                4.2,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                   "0.75":  [
+                                                                                                                0,
+                                                                                                                4.6,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                   "1.1":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ]
+                                                                                               },
+                                                                                  "rotation":  {
+                                                                                                   "0.0":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                   "0.55":  [
+                                                                                                                45,
+                                                                                                                600,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                   "1.1":  [
+                                                                                                               0,
+                                                                                                               720,
+                                                                                                               0
+                                                                                                           ]
+                                                                                               }
+                                                                              },
+                                                            "hero_cube_under":  {
+                                                                                    "position":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.35":  [
+                                                                                                                  0.6,
+                                                                                                                  -2.8,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "0.75":  [
+                                                                                                                  0.8,
+                                                                                                                  -3.2,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 },
+                                                                                    "rotation":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.55":  [
+                                                                                                                  -45,
+                                                                                                                  -600,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 -720,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 }
+                                                                                },
+                                                            "spike_upper_right":  {
+                                                                                      "position":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.35":  [
+                                                                                                                    -3,
+                                                                                                                    3,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                       "0.75":  [
+                                                                                                                    -3.4,
+                                                                                                                    3.4,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ]
+                                                                                                   }
+                                                                                  },
+                                                            "spike_mid_right":  {
+                                                                                    "position":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.35":  [
+                                                                                                                  -3.4,
+                                                                                                                  1,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "0.75":  [
+                                                                                                                  -3.8,
+                                                                                                                  1.2,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 }
+                                                                                },
+                                                            "drift_lower_right":  {
+                                                                                      "position":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.35":  [
+                                                                                                                    -2.6,
+                                                                                                                    -1.6,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                       "0.75":  [
+                                                                                                                    -3,
+                                                                                                                    -1.8,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ]
+                                                                                                   }
+                                                                                  },
+                                                            "wisp_top_arc":  {
+                                                                                 "position":  {
+                                                                                                  "0.0":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ],
+                                                                                                  "0.35":  [
+                                                                                                               1.4,
+                                                                                                               3.2,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                  "0.75":  [
+                                                                                                               1.6,
+                                                                                                               3.6,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                  "1.1":  [
+                                                                                                              0,
+                                                                                                              0,
+                                                                                                              0
+                                                                                                          ]
+                                                                                              }
+                                                                             },
+                                                            "wisp_inner_arc":  {
+                                                                                   "position":  {
+                                                                                                    "0.0":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ],
+                                                                                                    "0.35":  [
+                                                                                                                 1.4,
+                                                                                                                 -2,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                    "0.75":  [
+                                                                                                                 1.6,
+                                                                                                                 -2.4,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                    "1.1":  [
+                                                                                                                0,
+                                                                                                                0,
+                                                                                                                0
+                                                                                                            ]
+                                                                                                }
+                                                                               },
+                                                            "wisp_outer_left":  {
+                                                                                    "position":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.35":  [
+                                                                                                                  3.6,
+                                                                                                                  1.2,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "0.75":  [
+                                                                                                                  4,
+                                                                                                                  1.4,
+                                                                                                                  0
+                                                                                                              ],
+                                                                                                     "1.1":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ]
+                                                                                                 }
+                                                                                },
+                                                            "tip_blade":  {
+                                                                              "position":  {
+                                                                                               "0.0":  [
+                                                                                                           0,
+                                                                                                           0,
+                                                                                                           0
+                                                                                                       ],
+                                                                                               "0.35":  [
+                                                                                                            2.8,
+                                                                                                            -2.2,
+                                                                                                            0
+                                                                                                        ],
+                                                                                               "0.75":  [
+                                                                                                            3.2,
+                                                                                                            -2.6,
+                                                                                                            0
+                                                                                                        ],
+                                                                                               "1.1":  [
+                                                                                                           0,
+                                                                                                           0,
+                                                                                                           0
+                                                                                                       ]
+                                                                                           }
+                                                                          },
+                                                            "transcendent_halo":  {
+                                                                                      "rotation":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.55":  [
+                                                                                                                    0,
+                                                                                                                    0,
+                                                                                                                    540
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   720
+                                                                                                               ]
+                                                                                                   },
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1.4,
+                                                                                                                 1.4,
+                                                                                                                 1.4
+                                                                                                             ],
+                                                                                                    "1.1":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ]
+                                                                                                }
+                                                                                  },
+                                                            "transcendent_wing_arc":  {
+                                                                                          "position":  {
+                                                                                                           "0.0":  [
+                                                                                                                       0,
+                                                                                                                       0,
+                                                                                                                       0
+                                                                                                                   ],
+                                                                                                           "0.35":  [
+                                                                                                                        0,
+                                                                                                                        3.2,
+                                                                                                                        0
+                                                                                                                    ],
+                                                                                                           "0.75":  [
+                                                                                                                        0,
+                                                                                                                        3.6,
+                                                                                                                        0
+                                                                                                                    ],
+                                                                                                           "1.1":  [
+                                                                                                                       0,
+                                                                                                                       0,
+                                                                                                                       0
+                                                                                                                   ]
+                                                                                                       },
+                                                                                          "scale":  {
+                                                                                                        "0.0":  [
+                                                                                                                    1,
+                                                                                                                    1,
+                                                                                                                    1
+                                                                                                                ],
+                                                                                                        "0.45":  [
+                                                                                                                     1.22,
+                                                                                                                     1.22,
+                                                                                                                     1.22
+                                                                                                                 ],
+                                                                                                        "1.1":  [
+                                                                                                                    1,
+                                                                                                                    1,
+                                                                                                                    1
+                                                                                                                ]
+                                                                                                    }
+                                                                                      },
+                                                            "transcendent_core":  {
+                                                                                      "rotation":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0,
+                                                                                                                   0,
+                                                                                                                   0
+                                                                                                               ],
+                                                                                                       "0.55":  [
+                                                                                                                    180,
+                                                                                                                    540,
+                                                                                                                    180
+                                                                                                                ],
+                                                                                                       "1.1":  [
+                                                                                                                   360,
+                                                                                                                   1080,
+                                                                                                                   360
+                                                                                                               ]
+                                                                                                   },
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1.55,
+                                                                                                                 1.55,
+                                                                                                                 1.55
+                                                                                                             ],
+                                                                                                    "1.1":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ]
+                                                                                                }
+                                                                                  }
+                                                        }
+                                          },
+                       "crystal_reform":  {
+                                              "loop":  false,
+                                              "animation_length":  0.45,
+                                              "bones":  {
+                                                            "hero_cube_1_shoulder":  {
+                                                                                         "scale":  {
+                                                                                                       "0.0":  [
+                                                                                                                   0.2,
+                                                                                                                   0.2,
+                                                                                                                   0.2
+                                                                                                               ],
+                                                                                                       "0.3":  [
+                                                                                                                   1.18,
+                                                                                                                   1.18,
+                                                                                                                   1.18
+                                                                                                               ],
+                                                                                                       "0.45":  [
+                                                                                                                    1,
+                                                                                                                    1,
+                                                                                                                    1
+                                                                                                                ]
+                                                                                                   }
+                                                                                     },
+                                                            "hero_cube_2_upper":  {
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                0.2,
+                                                                                                                0.2,
+                                                                                                                0.2
+                                                                                                            ],
+                                                                                                    "0.3":  [
+                                                                                                                1.18,
+                                                                                                                1.18,
+                                                                                                                1.18
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1,
+                                                                                                                 1,
+                                                                                                                 1
+                                                                                                             ]
+                                                                                                }
+                                                                                  },
+                                                            "hero_cube_3_mid":  {
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              0.2,
+                                                                                                              0.2,
+                                                                                                              0.2
+                                                                                                          ],
+                                                                                                  "0.3":  [
+                                                                                                              1.18,
+                                                                                                              1.18,
+                                                                                                              1.18
+                                                                                                          ],
+                                                                                                  "0.45":  [
+                                                                                                               1,
+                                                                                                               1,
+                                                                                                               1
+                                                                                                           ]
+                                                                                              }
+                                                                                },
+                                                            "hero_cube_4_lower":  {
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                0.2,
+                                                                                                                0.2,
+                                                                                                                0.2
+                                                                                                            ],
+                                                                                                    "0.3":  [
+                                                                                                                1.18,
+                                                                                                                1.18,
+                                                                                                                1.18
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1,
+                                                                                                                 1,
+                                                                                                                 1
+                                                                                                             ]
+                                                                                                }
+                                                                                  },
+                                                            "hero_cube_5_tip":  {
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              0.2,
+                                                                                                              0.2,
+                                                                                                              0.2
+                                                                                                          ],
+                                                                                                  "0.3":  [
+                                                                                                              1.18,
+                                                                                                              1.18,
+                                                                                                              1.18
+                                                                                                          ],
+                                                                                                  "0.45":  [
+                                                                                                               1,
+                                                                                                               1,
+                                                                                                               1
+                                                                                                           ]
+                                                                                              }
+                                                                                },
+                                                            "transcendent_core":  {
+                                                                                      "scale":  {
+                                                                                                    "0.0":  [
+                                                                                                                1,
+                                                                                                                1,
+                                                                                                                1
+                                                                                                            ],
+                                                                                                    "0.2":  [
+                                                                                                                1.3,
+                                                                                                                1.3,
+                                                                                                                1.3
+                                                                                                            ],
+                                                                                                    "0.45":  [
+                                                                                                                 1,
+                                                                                                                 1,
+                                                                                                                 1
+                                                                                                             ]
+                                                                                                }
+                                                                                  }
+                                                        }
+                                          },
+                       "parry_stance":  {
+                                            "loop":  false,
+                                            "animation_length":  0.45,
+                                            "bones":  {
+                                                          "root":  {
+                                                                       "position":  {
+                                                                                        "0.0":  [
+                                                                                                    0,
+                                                                                                    0,
+                                                                                                    0
+                                                                                                ],
+                                                                                        "0.08":  [
+                                                                                                     -2,
+                                                                                                     2,
+                                                                                                     -2.5
+                                                                                                 ],
+                                                                                        "0.35":  [
+                                                                                                     -2,
+                                                                                                     2,
+                                                                                                     -2.5
+                                                                                                 ],
+                                                                                        "0.45":  [
+                                                                                                     0,
+                                                                                                     0,
+                                                                                                     0
+                                                                                                 ]
+                                                                                    },
+                                                                       "rotation":  {
+                                                                                        "0.0":  [
+                                                                                                    0,
+                                                                                                    0,
+                                                                                                    0
+                                                                                                ],
+                                                                                        "0.08":  [
+                                                                                                     18,
+                                                                                                     25,
+                                                                                                     58
+                                                                                                 ],
+                                                                                        "0.35":  [
+                                                                                                     18,
+                                                                                                     25,
+                                                                                                     58
+                                                                                                 ],
+                                                                                        "0.45":  [
+                                                                                                     0,
+                                                                                                     0,
+                                                                                                     0
+                                                                                                 ]
+                                                                                    }
+                                                                   },
+                                                          "hero_cube_1_shoulder":  {
+                                                                                       "rotation":  {
+                                                                                                        "0.0":  [
+                                                                                                                    0,
+                                                                                                                    0,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                        "0.2":  [
+                                                                                                                    0,
+                                                                                                                    180,
+                                                                                                                    0
+                                                                                                                ],
+                                                                                                        "0.45":  [
+                                                                                                                     0,
+                                                                                                                     360,
+                                                                                                                     0
+                                                                                                                 ]
+                                                                                                    }
+                                                                                   },
+                                                          "hero_cube_2_upper":  {
+                                                                                    "rotation":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.2":  [
+                                                                                                                 0,
+                                                                                                                 -180,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.45":  [
+                                                                                                                  0,
+                                                                                                                  -360,
+                                                                                                                  0
+                                                                                                              ]
+                                                                                                 }
+                                                                                },
+                                                          "hero_cube_3_mid":  {
+                                                                                  "rotation":  {
+                                                                                                   "0.0":  [
+                                                                                                               0,
+                                                                                                               0,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                   "0.2":  [
+                                                                                                               0,
+                                                                                                               180,
+                                                                                                               0
+                                                                                                           ],
+                                                                                                   "0.45":  [
+                                                                                                                0,
+                                                                                                                360,
+                                                                                                                0
+                                                                                                            ]
+                                                                                               }
+                                                                              },
+                                                          "transcendent_halo":  {
+                                                                                    "rotation":  {
+                                                                                                     "0.0":  [
+                                                                                                                 0,
+                                                                                                                 0,
+                                                                                                                 0
+                                                                                                             ],
+                                                                                                     "0.45":  [
+                                                                                                                  0,
+                                                                                                                  0,
+                                                                                                                  360
+                                                                                                              ]
+                                                                                                 },
+                                                                                    "scale":  {
+                                                                                                  "0.0":  [
+                                                                                                              1,
+                                                                                                              1,
+                                                                                                              1
+                                                                                                          ],
+                                                                                                  "0.1":  [
+                                                                                                              1.25,
+                                                                                                              1.25,
+                                                                                                              1.25
+                                                                                                          ],
+                                                                                                  "0.45":  [
+                                                                                                               1,
+                                                                                                               1,
+                                                                                                               1
+                                                                                                           ]
+                                                                                              }
+                                                                                }
+                                                      }
+                                        }
+                   }
+}

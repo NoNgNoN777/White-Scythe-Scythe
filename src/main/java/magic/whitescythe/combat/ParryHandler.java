@@ -37,7 +37,7 @@ import java.util.List;
  * - Short parry window (~0.4s / 8 ticks):
  *   - Perfect Parry: blocks damage (60% Tier 1, 100% Tier 2/3), prevents knockback,
  *     refreshes combo timer, grants combo hits (+1 Tier 1, +3 Tier 2/3 with instant crystal counter!),
- *     and triggers Counter Shockwave on Tier 3.
+ *     and triggers Counter Shockwave on Tier 2/3.
  *   - Whiffed Parry: applies longer cooldown when window expires without blocking.
  */
 @EventBusSubscriber(modid = WhiteScytheCore.MOD_ID)
@@ -139,7 +139,7 @@ public final class ParryHandler {
 
         scythe.awardComboHits(stack, level, player, attacker, bonusHits, true);
 
-        // Tier 3 (Transcendent): Counter Shockwave pushes back nearby enemies
+        // Awakened and Transcendent: Counter Shockwave pushes back nearby enemies
         if (tier.parryCounterWave) {
             Vec3 origin = player.position();
             ScytheSounds.play(level, origin, ScytheSounds.PARRY_SHOCKWAVE, 1.2f, 1.0f);
