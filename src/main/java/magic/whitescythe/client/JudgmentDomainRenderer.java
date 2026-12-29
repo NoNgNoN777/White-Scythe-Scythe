@@ -3,7 +3,6 @@ package magic.whitescythe.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.entity.JudgmentDomainEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -16,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * crystal shards drifting around the edge. The border is drawn in as the pillars rise and fades with them.
  */
 public class JudgmentDomainRenderer extends EntityRenderer<JudgmentDomainEntity> {
-    private static final ResourceLocation TEXTURE = WhiteScytheCore.id("textures/item/white_scythe_07.png");
+    private static final ResourceLocation TEXTURE = CrystalShapes.TEXTURE;
     private static final float TAU = (float) (Math.PI * 2.0);
     private static final float LIFT = 0.03f;
     private static final int[] WHITE = {240, 252, 255};

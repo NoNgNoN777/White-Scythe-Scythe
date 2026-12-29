@@ -2,11 +2,18 @@ package magic.whitescythe.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import magic.whitescythe.WhiteScytheCore;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 
-/** Small glowing shapes shared by the entity renderers, textured with the cyan crystal tile of the scythe sheet. */
+/**
+ * Small glowing shapes shared by the entity renderers, textured with a dedicated crystal sheet.
+ * Kept separate from {@code textures/item/white_scythe_07.png} so GeckoLib's AutoGlowingTexture
+ * never strips alpha from the crystal tile when the Awakened scythe is rendered.
+ */
 final class CrystalShapes {
+    static final ResourceLocation TEXTURE = WhiteScytheCore.id("textures/entity/crystal.png");
     private static final float U0 = 16.0f / 64.0f;
     private static final float U1 = 32.0f / 64.0f;
     private static final float V0 = 0.0f;

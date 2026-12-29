@@ -2,7 +2,6 @@ package magic.whitescythe.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.entity.OrbitalCrystalEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -15,7 +14,7 @@ import org.joml.Vector3f;
 
 /** Draws an Orbital Judgment crystal: upright and turning slowly in orbit, point first when it is sent out. */
 public class OrbitalCrystalRenderer extends EntityRenderer<OrbitalCrystalEntity> {
-    private static final ResourceLocation TEXTURE = WhiteScytheCore.id("textures/item/white_scythe_07.png");
+    private static final ResourceLocation TEXTURE = CrystalShapes.TEXTURE;
     private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
 
     public OrbitalCrystalRenderer(EntityRendererProvider.Context context) {

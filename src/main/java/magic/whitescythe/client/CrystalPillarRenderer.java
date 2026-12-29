@@ -3,7 +3,6 @@ package magic.whitescythe.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import magic.whitescythe.WhiteScytheCore;
 import magic.whitescythe.entity.CrystalPillarEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -18,8 +17,7 @@ import org.joml.Matrix4f;
  * Renders a rising, tapered emissive white-cyan crystal obelisk for Stage 5, Air-Forged Judgment and the Judgment Domain.
  */
 public class CrystalPillarRenderer extends EntityRenderer<CrystalPillarEntity> {
-    private static final ResourceLocation TEXTURE =
-            WhiteScytheCore.id("textures/item/white_scythe_07.png");
+    private static final ResourceLocation TEXTURE = CrystalShapes.TEXTURE;
 
     public CrystalPillarRenderer(EntityRendererProvider.Context context) {
         super(context);
