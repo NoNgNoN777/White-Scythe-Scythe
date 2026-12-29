@@ -6,6 +6,7 @@ import magic.whitescythe.client.WhiteScytheRenderer;
 import magic.whitescythe.combat.AirForgedJudgmentHandler;
 import magic.whitescythe.combat.CrescentSlashHandler;
 import magic.whitescythe.combat.ScytheCooldowns;
+import magic.whitescythe.combat.SkillTargeting;
 import magic.whitescythe.config.WhiteScytheConfig;
 import magic.whitescythe.entity.JudgmentCubeEntity;
 import magic.whitescythe.entity.OrbitalCrystalEntity;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -156,7 +158,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 && (BETTER_COMBAT_LOADED || player.getData(WhiteScytheCore.LAST_ATTACK_STRENGTH) >= 0.7f)) {
             ScytheSounds.play(serverLevel, target.position(), ScytheSounds.SCYTHE_HIT,
                     1.0f, 0.95f + serverLevel.random.nextFloat() * 0.1f);
-            if (this.scytheTier.hasOrbitalJudgment && target.isAlive()) {
+            if (this.scytheTier.hasOrbitalJudgment && SkillTargeting.canAffect(player, target)) {
                 OrbitalCrystalEntity.launchOne(serverLevel, player, target);
             }
             awardComboHits(stack, serverLevel, player, target, 1, false);
@@ -208,7 +210,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             int stage = Math.min(this.scytheTier.maxPassiveStages, newStage);
             double bonusDmg = getStageDamage(stage);
 
-            if (target != null && target.isAlive()) {
+            if (target != null) {
                 stack.set(WhiteScytheCore.SPENT_CUBES.get(), stage);
                 JudgmentCubeEntity.launch(serverLevel, player, target, stage, (float) bonusDmg);
 
@@ -243,7 +245,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                     }
                 }
             } else {
-                // Parried a ranged/non-entity source: hold combo at (stage*3 - 1) so next melee strike detonates immediately
+                // Parried a non-entity or filtered source: hold combo at (stage*3 - 1) so next melee strike detonates immediately
                 stack.set(WhiteScytheCore.COMBO_HITS.get(), Math.max(1, stage * 3 - 1));
             }
         } else {
@@ -305,8 +307,9 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                     : InteractionResultHolder.pass(stack);
         }
 
-        // With something in the other hand, a right-click is probably meant for that: do not nag
-        boolean explain = hand == InteractionHand.OFF_HAND || player.getOffhandItem().isEmpty();
+        // With a usable item in the other hand, a right-click is probably meant for that: do not nag
+        ItemStack offhand = player.getOffhandItem();
+        boolean explain = hand == InteractionHand.OFF_HAND || offhand.isEmpty() || offhand.is(Items.TOTEM_OF_UNDYING);
         ServerLevel serverLevel = (ServerLevel) level;
         long now = serverLevel.getGameTime();
         long animId = GeoItem.getOrAssignId(stack, serverLevel);

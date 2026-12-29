@@ -16,12 +16,12 @@ import net.minecraft.world.entity.player.Player;
 public record ScytheCooldowns(long slashUntil, long judgmentUntil, long parryUntil, long parryActiveUntil) {
     public static final ScytheCooldowns NONE = new ScytheCooldowns(0L, 0L, 0L, 0L);
 
+    // Do not persist parryActiveUntil to disk so relogging mid-window cannot trigger a 6s whiff cooldown
     public static final Codec<ScytheCooldowns> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.LONG.optionalFieldOf("slash_until", 0L).forGetter(ScytheCooldowns::slashUntil),
             Codec.LONG.optionalFieldOf("judgment_until", 0L).forGetter(ScytheCooldowns::judgmentUntil),
-            Codec.LONG.optionalFieldOf("parry_until", 0L).forGetter(ScytheCooldowns::parryUntil),
-            Codec.LONG.optionalFieldOf("parry_active_until", 0L).forGetter(ScytheCooldowns::parryActiveUntil)
-    ).apply(instance, ScytheCooldowns::new));
+            Codec.LONG.optionalFieldOf("parry_until", 0L).forGetter(ScytheCooldowns::parryUntil)
+    ).apply(instance, (slash, judgment, parry) -> new ScytheCooldowns(slash, judgment, parry, 0L)));
 
     public static final StreamCodec<ByteBuf, ScytheCooldowns> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_LONG, ScytheCooldowns::slashUntil,

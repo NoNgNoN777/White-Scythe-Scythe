@@ -127,7 +127,7 @@ public final class WhiteScytheCore {
             ENTITY_TYPES.register("judgment_cube", () ->
                     EntityType.Builder.<JudgmentCubeEntity>of(JudgmentCubeEntity::new, MobCategory.MISC)
                             .sized(0.6f, 0.6f)
-                            .clientTrackingRange(64)
+                            .clientTrackingRange(8)
                             .updateInterval(1)
                             .noSummon()
                             .fireImmune()
@@ -137,7 +137,7 @@ public final class WhiteScytheCore {
             ENTITY_TYPES.register("crystal_pillar", () ->
                     EntityType.Builder.<CrystalPillarEntity>of(CrystalPillarEntity::new, MobCategory.MISC)
                             .sized(0.5f, 2.2f)
-                            .clientTrackingRange(64)
+                            .clientTrackingRange(8)
                             .updateInterval(2)
                             .noSummon()
                             .noSave()

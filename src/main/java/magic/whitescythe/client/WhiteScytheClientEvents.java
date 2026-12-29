@@ -52,9 +52,7 @@ public final class WhiteScytheClientEvents {
                 return;
             }
             while (PARRY_KEY.consumeClick()) {
-                boolean holdingScythe = mc.player.getMainHandItem().getItem() instanceof WhiteScytheItem
-                        || mc.player.getOffhandItem().getItem() instanceof WhiteScytheItem;
-                if (holdingScythe) {
+                if (mc.player.getMainHandItem().getItem() instanceof WhiteScytheItem) {
                     PacketDistributor.sendToServer(new ParryRequestPayload());
                 }
             }

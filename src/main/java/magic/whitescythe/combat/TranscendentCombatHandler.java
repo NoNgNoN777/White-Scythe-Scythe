@@ -64,10 +64,11 @@ public final class TranscendentCombatHandler {
         }
     }
 
-    /** Pulls orbiting crystals along immediately when the wielder teleports or dashes far ahead. */
+    /** Pulls orbiting crystals along when the wielder teleports or dashes far ahead (checked periodically to save TPS). */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof ServerLevel serverLevel) {
+        if (event.getEntity() instanceof ServerPlayer player && player.level() instanceof ServerLevel serverLevel
+                && (player.tickCount % 10 == 0 || player.distanceToSqr(player.xo, player.yo, player.zo) > 16.0)) {
             OrbitalCrystalEntity.snapIfFar(serverLevel, player);
         }
     }

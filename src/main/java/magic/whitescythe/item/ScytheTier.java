@@ -19,20 +19,20 @@ import org.jetbrains.annotations.NotNull;
 public enum ScytheTier {
     DORMANT(
             1, 7.0, 1.2, 800, 12, Rarity.UNCOMMON, "white_scythe_dormant",
-            2, false, false, false, false,
-            0.60f, 1, false,
+            2, false, false, false,
+            0.60f, false,
             false, false
     ),
     AWAKENED(
             2, 9.5, 1.2, 1800, 15, Rarity.RARE, "white_scythe_07",
-            5, true, true, true, true,
-            1.00f, 3, true,
+            5, true, true, true,
+            1.00f, true,
             false, false
     ),
     TRANSCENDENT(
             3, 12.0, 1.2, 3000, 18, Rarity.EPIC, "white_scythe_transcendent",
-            5, true, true, true, true,
-            1.00f, 3, true,
+            5, true, true, true,
+            1.00f, true,
             true, true
     );
 
@@ -47,10 +47,8 @@ public enum ScytheTier {
     public final int maxPassiveStages;
     public final boolean hasCrescentSlash;
     public final boolean hasAirForgedJudgment;
-    public final boolean hasCrystalPillars;
     public final boolean hasOverchargeAura;
     public final float parryDamageReduction;
-    public final int parryComboBonus;
     public final boolean parryCounterWave;
     public final boolean hasOrbitalJudgment;
     public final boolean hasJudgmentDomain;
@@ -58,8 +56,8 @@ public enum ScytheTier {
 
     ScytheTier(int level, double attackDamage, double attackSpeed, int durability, int enchantability,
                Rarity rarity, String modelName, int maxPassiveStages, boolean hasCrescentSlash, boolean hasAirForgedJudgment,
-               boolean hasCrystalPillars, boolean hasOverchargeAura, float parryDamageReduction,
-               int parryComboBonus, boolean parryCounterWave, boolean hasOrbitalJudgment, boolean hasJudgmentDomain) {
+               boolean hasOverchargeAura, float parryDamageReduction,
+               boolean parryCounterWave, boolean hasOrbitalJudgment, boolean hasJudgmentDomain) {
         this.level = level;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;
@@ -70,10 +68,8 @@ public enum ScytheTier {
         this.maxPassiveStages = maxPassiveStages;
         this.hasCrescentSlash = hasCrescentSlash;
         this.hasAirForgedJudgment = hasAirForgedJudgment;
-        this.hasCrystalPillars = hasCrystalPillars;
         this.hasOverchargeAura = hasOverchargeAura;
         this.parryDamageReduction = parryDamageReduction;
-        this.parryComboBonus = parryComboBonus;
         this.parryCounterWave = parryCounterWave;
         this.hasOrbitalJudgment = hasOrbitalJudgment;
         this.hasJudgmentDomain = hasJudgmentDomain;

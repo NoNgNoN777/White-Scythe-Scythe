@@ -106,8 +106,9 @@ public class JudgmentDomainEntity extends Entity {
 
     /** True when any domain weakens this creature. */
     public static boolean isJudged(LivingEntity target) {
+        double searchRadius = Math.max(MAX_RADIUS, WhiteScytheConfig.getOrDefault(WhiteScytheConfig.DOMAIN_RADIUS)) + 1.0;
         for (JudgmentDomainEntity domain : target.level().getEntitiesOfClass(JudgmentDomainEntity.class,
-                target.getBoundingBox().inflate(MAX_RADIUS + 1.0, HEIGHT + 1.0, MAX_RADIUS + 1.0))) {
+                target.getBoundingBox().inflate(searchRadius, HEIGHT + 1.0, searchRadius))) {
             Player owner = domain.getOwner();
             if (owner != null && domain.affects(owner, target)) {
                 return true;

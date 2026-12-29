@@ -109,8 +109,11 @@ public class OrbitalCrystalEntity extends Entity {
         return !orbiting(player).isEmpty();
     }
 
-    /** Sends the crystal nearest to the target after it. Does nothing when none is left. */
+    /** Sends the crystal nearest to the target after it. Does nothing when none is left or target is protected. */
     public static void launchOne(ServerLevel level, Player owner, LivingEntity target) {
+        if (!SkillTargeting.canAffect(owner, target)) {
+            return;
+        }
         orbiting(owner).stream()
                 .min(Comparator.comparingDouble(crystal -> crystal.distanceToSqr(target)))
                 .ifPresent(crystal -> {
@@ -203,7 +206,7 @@ public class OrbitalCrystalEntity extends Entity {
         level.sendParticles(CYAN_DUST, pos.x, pos.y, pos.z, 10, 0.25, 0.25, 0.25, 0.0);
         level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 6, 0.1, 0.1, 0.1, 0.1);
         ScytheSounds.play(level, pos, ScytheSounds.crystalBurst(1), 0.8f, 1.35f);
-        if (owner != null && target instanceof LivingEntity living && living.isAlive()) {
+        if (owner != null && target instanceof LivingEntity living && SkillTargeting.canAffect(owner, living)) {
             SkillTargeting.hurtInFull(living, level.damageSources().indirectMagic(this, owner),
                     WhiteScytheConfig.ORBITAL_DAMAGE.get().floatValue());
         }

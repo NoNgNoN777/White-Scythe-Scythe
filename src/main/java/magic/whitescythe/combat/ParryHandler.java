@@ -231,14 +231,7 @@ public final class ParryHandler {
 
     public static ItemStack findHeldScythe(ServerPlayer player) {
         ItemStack main = player.getMainHandItem();
-        if (main.getItem() instanceof WhiteScytheItem) {
-            return main;
-        }
-        ItemStack off = player.getOffhandItem();
-        if (off.getItem() instanceof WhiteScytheItem) {
-            return off;
-        }
-        return ItemStack.EMPTY;
+        return main.getItem() instanceof WhiteScytheItem ? main : ItemStack.EMPTY;
     }
 
     private static void spawnGuardArc(ServerLevel level, ServerPlayer player) {

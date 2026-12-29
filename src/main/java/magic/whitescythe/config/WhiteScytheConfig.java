@@ -124,7 +124,7 @@ public final class WhiteScytheConfig {
         builder.push("judgment_domain");
         DOMAIN_RADIUS = builder
                 .comment("Transcendent scythe: radius (in blocks) of the Judgment Domain planted by Shift + Right-Click.")
-                .defineInRange("radius", 7.0, 6.0, 8.0);
+                .defineInRange("radius", 7.0, 2.0, 24.0);
         DOMAIN_DURATION_SECONDS = builder
                 .comment("Seconds the Judgment Domain stays.")
                 .defineInRange("durationSeconds", 15, 1, 120);
@@ -136,7 +136,7 @@ public final class WhiteScytheConfig {
                 .defineInRange("vulnerability", 0.15, 0.0, 2.0);
         DOMAIN_EROSION_RATIO = builder
                 .comment("Judgment Erosion: magic damage per second as a share of the wielder's current attack damage (0.12 = 12%).")
-                .defineInRange("erosionRatio", 0.12, 0.10, 0.15);
+                .defineInRange("erosionRatio", 0.12, 0.0, 1.0);
         builder.pop();
 
         builder.push("parry");

@@ -48,15 +48,16 @@ public final class SkillTargeting {
     }
 
     /**
-     * Deals skill damage in full. A hit just before would otherwise swallow the skill, and the skill would swallow
-     * the next swing, so the target's hit immunity is cleared on both sides of it.
+     * Deals skill damage in full even if the target was just hit, then restores the target's prior
+     * invulnerability timer so ongoing melee/environmental i-frames are not stripped.
      *
      * @return whether the target took the hit
      */
     public static boolean hurtInFull(LivingEntity target, DamageSource source, float damage) {
+        int prevInvuln = target.invulnerableTime;
         target.invulnerableTime = 0;
         boolean hurt = target.hurt(source, damage);
-        target.invulnerableTime = 0;
+        target.invulnerableTime = prevInvuln;
         return hurt;
     }
 

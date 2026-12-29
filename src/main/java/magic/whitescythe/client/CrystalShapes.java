@@ -40,8 +40,9 @@ final class CrystalShapes {
     private static void facet(VertexConsumer vc, PoseStack.Pose pose, float[] a, float[] b, float tipY,
                               int[] tint, int alpha, float nx, float ny, float nz) {
         float um = (U0 + U1) * 0.5f;
-        vertex(vc, pose, a[0], 0.0f, a[1], tint, alpha, U0, V1, nx, ny, nz);
+        // Counter-clockwise winding so face normals point outward for shaderpacks
         vertex(vc, pose, b[0], 0.0f, b[1], tint, alpha, U1, V1, nx, ny, nz);
+        vertex(vc, pose, a[0], 0.0f, a[1], tint, alpha, U0, V1, nx, ny, nz);
         vertex(vc, pose, 0.0f, tipY, 0.0f, tint, alpha, um, V0, nx, ny, nz);
         vertex(vc, pose, 0.0f, tipY, 0.0f, tint, alpha, um, V0, nx, ny, nz);
     }
