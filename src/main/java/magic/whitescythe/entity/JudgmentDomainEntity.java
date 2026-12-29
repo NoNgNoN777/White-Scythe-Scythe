@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -65,6 +66,8 @@ public class JudgmentDomainEntity extends Entity {
 
     private final List<CrystalPillarEntity> pillars = new ArrayList<>();
     private UUID ownerUuid;
+    private ItemStack castStack = ItemStack.EMPTY;
+    private float castAttackDamage = 12.0f;
     private boolean ended;
     private float[][] ground;
 
@@ -73,7 +76,7 @@ public class JudgmentDomainEntity extends Entity {
         this.noPhysics = true;
     }
 
-    public static void plant(ServerLevel level, Player owner) {
+    public static void plant(ServerLevel level, Player owner, ItemStack castStack) {
         for (JudgmentDomainEntity old : level.getEntities(WhiteScytheCore.JUDGMENT_DOMAIN.get(),
                 domain -> owner.getUUID().equals(domain.ownerUuid))) {
             old.end();
@@ -87,6 +90,14 @@ public class JudgmentDomainEntity extends Entity {
         JudgmentDomainEntity domain = new JudgmentDomainEntity(WhiteScytheCore.JUDGMENT_DOMAIN.get(), level);
         domain.setPos(pos.x, Double.isNaN(floor) ? pos.y : floor, pos.z);
         domain.ownerUuid = owner.getUUID();
+        // Snapshot the casting scythe and attack damage so switching hotbar slots or casting from off-hand does not drop DoT to bare-hand damage
+        domain.castStack = castStack.isEmpty() ? ItemStack.EMPTY : castStack.copy();
+        double baseAttack = owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        if (!castStack.isEmpty() && owner.getMainHandItem() != castStack
+                && castStack.getItem() instanceof magic.whitescythe.item.WhiteScytheItem scythe) {
+            baseAttack = scythe.getScytheTier().attackDamage;
+        }
+        domain.castAttackDamage = (float) Math.max(1.0, baseAttack);
         domain.entityData.set(DATA_RADIUS, radius);
         domain.entityData.set(DATA_END_AT, level.getGameTime() + ticks);
         level.addFreshEntity(domain);
@@ -157,9 +168,9 @@ public class JudgmentDomainEntity extends Entity {
     private void erode(ServerLevel level, Player owner, LivingEntity target) {
         DamageSource source = new DamageSource(
                 level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(EROSION), this, owner);
-        // Attack damage as it is this second: held weapon, potions and Sharpness all count
-        float attack = EnchantmentHelper.modifyDamage(level, owner.getMainHandItem(), target, source,
-                (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        // Use the snapshotted casting scythe and attack damage so switching slots or casting off-hand stays consistent
+        ItemStack weapon = this.castStack.isEmpty() ? owner.getMainHandItem() : this.castStack;
+        float attack = EnchantmentHelper.modifyDamage(level, weapon, target, source, this.castAttackDamage);
         float damage = attack * WhiteScytheConfig.DOMAIN_EROSION_RATIO.get().floatValue();
         if (damage > 0.0f && SkillTargeting.hurtInFull(target, source, damage)) {
             level.sendParticles(CYAN_DUST, target.getX(), target.getY(0.5), target.getZ(), 6, 0.3, 0.4, 0.3, 0.0);

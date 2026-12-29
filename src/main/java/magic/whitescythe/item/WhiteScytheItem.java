@@ -31,6 +31,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,6 +47,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -64,6 +66,8 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             new DustParticleOptions(new Vector3f(0.55f, 0.90f, 1.0f), 0.6f);
     private static final DustParticleOptions OVERCHARGE_CYAN =
             new DustParticleOptions(new Vector3f(0.35f, 0.92f, 1.0f), 1.05f);
+
+    private static final boolean BETTER_COMBAT_LOADED = ModList.get().isLoaded("bettercombat");
 
     private final ScytheTier scytheTier;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -147,7 +151,9 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 && attacker.level() instanceof ServerLevel serverLevel
                 && attacker instanceof Player player
                 // Better Combat strikes every target of a swing in the same tick; one swing is one hit
-                && stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L) != serverLevel.getGameTime()) {
+                && stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L) != serverLevel.getGameTime()
+                // Without Better Combat, require a mostly-charged vanilla swing so spam-clicking cannot farm combo/orbitals
+                && (BETTER_COMBAT_LOADED || player.getData(WhiteScytheCore.LAST_ATTACK_STRENGTH) >= 0.7f)) {
             ScytheSounds.play(serverLevel, target.position(), ScytheSounds.SCYTHE_HIT,
                     1.0f, 0.95f + serverLevel.random.nextFloat() * 0.1f);
             if (this.scytheTier.hasOrbitalJudgment && target.isAlive()) {
@@ -172,11 +178,22 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
         int timeoutTicks = WhiteScytheConfig.PASSIVE_COMBO_TIMEOUT_SECONDS.get() * 20;
 
         int hits = stack.getOrDefault(WhiteScytheCore.COMBO_HITS.get(), 0);
+        long reformAt = stack.getOrDefault(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
+        if (lastTick > now || reformAt > now + 200L) {
+            // Item came from another world or rolled-back save whose gameTime was higher
+            hits = 0;
+            stack.set(WhiteScytheCore.COMBO_HITS.get(), 0);
+            stack.set(WhiteScytheCore.SPENT_CUBES.get(), 0);
+            stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
+            stack.set(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L);
+            lastTick = 0L;
+            reformAt = 0L;
+        }
         if (lastTick > 0 && now - lastTick > timeoutTicks) {
             hits = 0;
             stack.set(WhiteScytheCore.SPENT_CUBES.get(), 0);
             stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
-        } else if (stack.getOrDefault(WhiteScytheCore.REFORM_AT_TICK.get(), 0L) > 0) {
+        } else if (reformAt > 0) {
             // Striking again right after the finisher starts the next cycle with a full blade
             reformCrystals(stack, serverLevel, player);
         }
@@ -276,7 +293,11 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player,
                                                            @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        ScytheCooldowns cooldowns = ScytheCooldowns.of(player);
+        ScytheCooldowns rawCooldowns = ScytheCooldowns.of(player);
+        ScytheCooldowns cooldowns = level.isClientSide ? rawCooldowns : rawCooldowns.sanitize(level.getGameTime());
+        if (!level.isClientSide && cooldowns != rawCooldowns) {
+            cooldowns.saveTo(player);
+        }
         if (level.isClientSide) {
             // Passing on an unavailable skill lets the other hand act (shield, food, torch)
             return isSkillReady(player, cooldowns, level.getGameTime())
@@ -323,7 +344,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
             }
 
-            AirForgedJudgmentHandler.cast(serverLevel, player, spent, this.scytheTier.hasJudgmentDomain);
+            AirForgedJudgmentHandler.cast(serverLevel, player, spent, this.scytheTier.hasJudgmentDomain, stack);
             triggerAnim(player, animId, "skill", "skill_judgment");
             player.swing(hand, true);
 
@@ -410,7 +431,13 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 long lastHit = stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L);
                 int timeoutTicks = WhiteScytheConfig.PASSIVE_COMBO_TIMEOUT_SECONDS.get() * 20;
 
-                if (reformAt > 0 && now >= reformAt) {
+                if (lastHit > now || reformAt > now + 200L) {
+                    // Item came from another world or rolled-back save whose gameTime was higher
+                    stack.set(WhiteScytheCore.COMBO_HITS.get(), 0);
+                    stack.set(WhiteScytheCore.SPENT_CUBES.get(), 0);
+                    stack.set(WhiteScytheCore.REFORM_AT_TICK.get(), 0L);
+                    stack.set(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L);
+                } else if (reformAt > 0 && now >= reformAt) {
                     reformCrystals(stack, serverLevel, player);
                     player.displayClientMessage(
                             Component.translatable("message.white_scythe.crystals_reformed")
@@ -523,7 +550,10 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             tooltip.add(Component.translatable(
                     this.scytheTier.parryCounterWave
                             ? "tooltip.white_scythe.parry.desc_shockwave"
-                            : "tooltip.white_scythe.parry.desc_dormant")
+                            : "tooltip.white_scythe.parry.desc_dormant",
+                    this.scytheTier.parryCounterWave
+                            ? WhiteScytheConfig.getOrDefault(WhiteScytheConfig.PARRY_COMBO_BONUS_HITS)
+                            : formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.PARRY_WINDOW_TICKS) / 20.0))
                     .withStyle(ChatFormatting.WHITE));
 
             if (this.scytheTier.hasCrescentSlash) {
@@ -542,7 +572,8 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 tooltip.add(Component.translatable("tooltip.white_scythe.shift_right_click.desc",
                                 formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_DAMAGE)),
                                 formatNum(WhiteScytheConfig.getOrDefault(WhiteScytheConfig.AIR_FORGED_JUDGMENT_RADIUS)),
-                                judgmentCooldownSeconds())
+                                judgmentCooldownSeconds(),
+                                configPercent(WhiteScytheConfig.RECALL_BURST_BONUS_PER_CUBE))
                         .withStyle(ChatFormatting.WHITE));
             }
 
@@ -571,6 +602,6 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
     }
 
     private static String formatNum(double val) {
-        return (val == Math.floor(val)) ? Integer.toString((int) val) : String.format("%.1f", val);
+        return (val == Math.floor(val)) ? Integer.toString((int) val) : String.format(Locale.ROOT, "%.1f", val);
     }
 }

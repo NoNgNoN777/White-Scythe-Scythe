@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Minimalist HUD above the hotbar rendered only while holding any White Scythe.
@@ -143,6 +144,6 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
 
     private static String fmtSec(long ticksLeft) {
         double secs = Math.max(0.1, ticksLeft / 20.0);
-        return String.format("%.1fs", secs);
+        return String.format(Locale.ROOT, "%.1fs", secs);
     }
 }

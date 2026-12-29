@@ -66,6 +66,10 @@ public final class WhiteScytheCore {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_PARRY_TICK =
             ATTACHMENTS.register("last_parry_tick", () -> AttachmentType.builder(() -> -1L).build());
 
+    // Attack strength scale captured right before vanilla resets it in Player.attack (used without Better Combat)
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> LAST_ATTACK_STRENGTH =
+            ATTACHMENTS.register("last_attack_strength", () -> AttachmentType.builder(() -> 1.0f).build());
+
     // Data components synced to client for GeckoLib cube visibility + HUD overlay
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COMBO_HITS =
             DATA_COMPONENTS.registerComponentType("combo_hits", builder ->

@@ -78,11 +78,31 @@ public class OrbitalCrystalEntity extends Entity {
         ScytheSounds.play(level, owner.position(), ScytheSounds.CRYSTAL_REFORM, 1.0f, 1.25f);
     }
 
-    /** Crystals circling this player right now, on either side. Crystals already on their way do not count. */
+    /**
+     * Crystals circling this player right now, on either side. Crystals already on their way do not count.
+     * On the server we scan the whole level so teleports/dashes never drop resonance; on the client we use a wide box.
+     */
     public static List<OrbitalCrystalEntity> orbiting(Player owner) {
-        return owner.level().getEntitiesOfClass(OrbitalCrystalEntity.class, owner.getBoundingBox().inflate(4.0),
+        if (owner.level() instanceof ServerLevel serverLevel) {
+            return List.copyOf(serverLevel.getEntities(WhiteScytheCore.ORBITAL_CRYSTAL.get(),
+                    crystal -> crystal.isAlive() && !crystal.isLaunched()
+                            && crystal.entityData.get(DATA_OWNER) == owner.getId()));
+        }
+        return owner.level().getEntitiesOfClass(OrbitalCrystalEntity.class, owner.getBoundingBox().inflate(16.0),
                 crystal -> crystal.isAlive() && !crystal.isLaunched()
                         && crystal.entityData.get(DATA_OWNER) == owner.getId());
+    }
+
+    /** Snaps any orbiting crystal that fell far behind (e.g. Ender Pearl, /tp, fast dash) back onto its owner. */
+    public static void snapIfFar(ServerLevel level, Player owner) {
+        double maxDistSq = 12.0 * 12.0;
+        for (OrbitalCrystalEntity crystal : orbiting(owner)) {
+            if (crystal.distanceToSqr(owner) > maxDistSq) {
+                crystal.anchor = owner.position();
+                crystal.followOwner(owner);
+                crystal.hasImpulse = true;
+            }
+        }
     }
 
     public static boolean hasResonance(Player player) {

@@ -30,6 +30,7 @@ import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoItem;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Handles the White Scythe Parry system (default key: V).
@@ -57,7 +58,11 @@ public final class ParryHandler {
 
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
-        ScytheCooldowns cooldowns = ScytheCooldowns.of(player);
+        ScytheCooldowns raw = ScytheCooldowns.of(player);
+        ScytheCooldowns cooldowns = raw.sanitize(now);
+        if (cooldowns != raw) {
+            cooldowns.saveTo(player);
+        }
         long cdUntil = cooldowns.parryUntil();
         long activeUntil = cooldowns.parryActiveUntil();
 
@@ -68,7 +73,7 @@ public final class ParryHandler {
             double secs = Math.max(0.1, (cdUntil - now) / 20.0);
             player.displayClientMessage(
                     Component.translatable("message.white_scythe.parry_cooldown",
-                            String.format("%.1f", secs)).withStyle(ChatFormatting.RED),
+                            String.format(Locale.ROOT, "%.1f", secs)).withStyle(ChatFormatting.RED),
                     true);
             return;
         }
@@ -129,9 +134,12 @@ public final class ParryHandler {
         level.sendParticles(PARRY_CYAN, pos.x, pos.y, pos.z, 16, 0.55, 0.45, 0.55, 0.0);
         level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 12, 0.35, 0.35, 0.35, 0.14);
 
-        // Find attacker for instant counter crystal detonation
+        // Only counter-launch directly at a valid target within clear line of sight and 32 blocks
         Entity sourceEntity = event.getSource().getEntity();
-        LivingEntity attacker = (sourceEntity instanceof LivingEntity le && le != player && le.isAlive()) ? le : null;
+        LivingEntity attacker = (sourceEntity instanceof LivingEntity le
+                && SkillTargeting.canAffect(player, le)
+                && le.distanceToSqr(player) <= 32.0 * 32.0
+                && SkillTargeting.canReach(level, player.getEyePosition(), le)) ? le : null;
 
         int bonusHits = tier == ScytheTier.DORMANT
                 ? 1
@@ -161,6 +169,8 @@ public final class ParryHandler {
                 if (away.lengthSqr() > 1.0e-4) {
                     Vec3 push = away.normalize().scale(0.85);
                     foe.push(push.x, 0.28, push.z);
+                    // Required so ServerPlayer recipients receive the knockback velocity packet in PvP
+                    foe.hurtMarked = true;
                 }
             }
         }
@@ -192,8 +202,12 @@ public final class ParryHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        ScytheCooldowns cooldowns = ScytheCooldowns.of(player);
+        ScytheCooldowns raw = ScytheCooldowns.of(player);
         long now = player.serverLevel().getGameTime();
+        ScytheCooldowns cooldowns = raw.sanitize(now);
+        if (cooldowns != raw) {
+            cooldowns.saveTo(player);
+        }
         if (cooldowns.parryActiveUntil() > 0L && now > cooldowns.parryActiveUntil()) {
             endParry(player, cooldowns, now, WhiteScytheConfig.PARRY_WHIFF_COOLDOWN_SECONDS.get());
         }

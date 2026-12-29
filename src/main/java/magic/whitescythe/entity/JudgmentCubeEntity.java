@@ -224,8 +224,12 @@ public class JudgmentCubeEntity extends Entity {
                         && SkillTargeting.canReach(level, pos, e)
                         && e.position().add(0.0, e.getBbHeight() * 0.5, 0.0).distanceToSqr(pos) <= aoeRadius * aoeRadius);
 
-        // The marked target is always hit: it was struck on purpose, whatever it is and wherever it moved
-        if (primaryTarget != null && primaryTarget.isAlive() && !targets.contains(primaryTarget)) {
+        // Keep the marked target only if it is still valid to affect (co-op/PvP safe) and within detonation reach
+        double primaryMaxSq = Math.pow(Math.max(aoeRadius + 4.0, 12.0), 2);
+        if (primaryTarget != null && primaryTarget.isAlive() && primaryTarget.level() == level
+                && SkillTargeting.canAffect(owner, primaryTarget)
+                && primaryTarget.position().add(0.0, primaryTarget.getBbHeight() * 0.5, 0.0).distanceToSqr(pos) <= primaryMaxSq
+                && !targets.contains(primaryTarget)) {
             targets.add(primaryTarget);
         }
 
