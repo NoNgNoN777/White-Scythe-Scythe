@@ -55,11 +55,11 @@ public final class WhiteScytheCore {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
 
-    // Skill cooldowns live on the player and are sent to that player only
+    // Skill cooldowns live on the player and sync to tracking players so Co-op / SMP players see Parry stances
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ScytheCooldowns>> COOLDOWNS =
             ATTACHMENTS.register("cooldowns", () -> AttachmentType.builder(() -> ScytheCooldowns.NONE)
                     .serialize(ScytheCooldowns.CODEC)
-                    .sync((holder, to) -> holder == to, ScytheCooldowns.STREAM_CODEC)
+                    .sync(ScytheCooldowns.STREAM_CODEC)
                     .build());
 
     // Tick of the player's last successful parry, used to stop the knockback of that same hit

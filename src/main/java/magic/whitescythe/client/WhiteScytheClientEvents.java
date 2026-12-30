@@ -7,6 +7,7 @@ import magic.whitescythe.item.WhiteScytheItem;
 import magic.whitescythe.network.ParryRequestPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -65,9 +66,13 @@ public final class WhiteScytheClientEvents {
             }
             boolean holdingMainHandScythe = mc.player.getMainHandItem().getItem() instanceof WhiteScytheItem;
             if (PLAYER_ANIMATOR_LOADED && mc.level != null) {
-                long activeUntil = ScytheCooldowns.of(mc.player).parryActiveUntil();
-                boolean parrying = holdingMainHandScythe && activeUntil > 0L && mc.level.getGameTime() <= activeUntil;
-                ParryPlayerAnimator.update(mc.player, parrying);
+                long now = mc.level.getGameTime();
+                for (AbstractClientPlayer player : mc.level.players()) {
+                    boolean holdingScythe = player.getMainHandItem().getItem() instanceof WhiteScytheItem;
+                    long activeUntil = ScytheCooldowns.of(player).parryActiveUntil();
+                    boolean parrying = holdingScythe && activeUntil > 0L && now <= activeUntil;
+                    ParryPlayerAnimator.update(player, parrying);
+                }
             }
             if (mc.screen != null) {
                 return;
