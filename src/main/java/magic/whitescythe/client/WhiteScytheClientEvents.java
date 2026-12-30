@@ -2,13 +2,16 @@ package magic.whitescythe.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import magic.whitescythe.WhiteScytheCore;
+import magic.whitescythe.combat.ScytheCooldowns;
 import magic.whitescythe.item.WhiteScytheItem;
 import magic.whitescythe.network.ParryRequestPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -27,10 +30,19 @@ public final class WhiteScytheClientEvents {
             "key.categories.white_scythe"
     );
 
+    private static final boolean PLAYER_ANIMATOR_LOADED = ModList.get().isLoaded("playeranimator");
+
     private WhiteScytheClientEvents() {}
 
     @EventBusSubscriber(modid = WhiteScytheCore.MOD_ID, value = Dist.CLIENT)
     public static final class ModBusEvents {
+        @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event) {
+            if (PLAYER_ANIMATOR_LOADED) {
+                event.enqueueWork(ParryPlayerAnimator::register);
+            }
+        }
+
         @SubscribeEvent
         public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
             event.register(PARRY_KEY);
@@ -48,11 +60,20 @@ public final class WhiteScytheClientEvents {
         @SubscribeEvent
         public static void onClientTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || mc.screen != null) {
+            if (mc.player == null) {
+                return;
+            }
+            boolean holdingMainHandScythe = mc.player.getMainHandItem().getItem() instanceof WhiteScytheItem;
+            if (PLAYER_ANIMATOR_LOADED && mc.level != null) {
+                long activeUntil = ScytheCooldowns.of(mc.player).parryActiveUntil();
+                boolean parrying = holdingMainHandScythe && activeUntil > 0L && mc.level.getGameTime() <= activeUntil;
+                ParryPlayerAnimator.update(mc.player, parrying);
+            }
+            if (mc.screen != null) {
                 return;
             }
             while (PARRY_KEY.consumeClick()) {
-                if (mc.player.getMainHandItem().getItem() instanceof WhiteScytheItem) {
+                if (holdingMainHandScythe) {
                     PacketDistributor.sendToServer(new ParryRequestPayload());
                 }
             }
