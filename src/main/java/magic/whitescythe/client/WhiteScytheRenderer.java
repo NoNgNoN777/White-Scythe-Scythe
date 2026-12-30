@@ -9,6 +9,7 @@ import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -72,18 +73,28 @@ public class WhiteScytheRenderer extends GeoItemRenderer<WhiteScytheItem> {
      *   -X = forward, +Y = up along shaft, +Z = left across screen.
      */
     private void applyFirstPersonParryPose(PoseStack poseStack) {
-        if (this.renderPerspective != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
-            return;
-        }
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        boolean parrying = false;
-        if (player != null && mc.level != null) {
-            long activeUntil = ScytheCooldowns.of(player).parryActiveUntil();
-            parrying = activeUntil > 0L && mc.level.getGameTime() <= activeUntil;
+        if (player == null || mc.level == null) {
+            return;
+        }
+        boolean isRightMain = player.getMainArm() == HumanoidArm.RIGHT;
+        ItemDisplayContext expected = isRightMain
+                ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        if (this.renderPerspective != expected || getCurrentItemStack() != player.getMainHandItem()) {
+            return;
         }
 
+        long activeUntil = ScytheCooldowns.of(player).parryActiveUntil();
+        // Allow small gameTime drift on SMP; server clears parryActiveUntil to 0 immediately when window ends
+        boolean parrying = activeUntil > 0L && mc.level.getGameTime() <= activeUntil + 20L;
+
         long nowNanos = System.nanoTime();
+        if (this.lastParryFrameNanos != 0L && nowNanos - this.lastParryFrameNanos > 150_000_000L) {
+            // Came back from F5 / hotbar swap: start clean instead of popping from a stale blend
+            this.parryPoseBlend = 0.0f;
+        }
         if (!mc.isPaused()) {
             float dt = (this.lastParryFrameNanos == 0L)
                     ? 0.016f
@@ -100,11 +111,12 @@ public class WhiteScytheRenderer extends GeoItemRenderer<WhiteScytheItem> {
 
         float p = this.parryPoseBlend;
         float eased = p * p * (3.0f - 2.0f * p);
+        float side = isRightMain ? 1.0f : -1.0f;
 
-        poseStack.translate(-0.08f * eased, 0.08f * eased, 0.30f * eased);
+        poseStack.translate(-0.08f * eased, 0.08f * eased, 0.30f * eased * side);
         poseStack.mulPose(Axis.XP.rotationDegrees(42.0f * eased));
-        poseStack.mulPose(Axis.YP.rotationDegrees(22.0f * eased));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-10.0f * eased));
+        poseStack.mulPose(Axis.YP.rotationDegrees(22.0f * eased * side));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-10.0f * eased * side));
     }
 
     private static void setBoneHidden(BakedGeoModel model, String boneName, boolean hidden) {

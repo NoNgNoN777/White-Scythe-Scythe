@@ -152,16 +152,22 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
         if (!attacker.level().isClientSide
                 && attacker.level() instanceof ServerLevel serverLevel
                 && attacker instanceof Player player
-                // Better Combat strikes every target of a swing in the same tick; one swing is one hit
-                && stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L) != serverLevel.getGameTime()
+                && SkillTargeting.isValidCombatTarget(player, target)
                 // Without Better Combat, require a mostly-charged vanilla swing so spam-clicking cannot farm combo/orbitals
                 && (BETTER_COMBAT_LOADED || player.getData(WhiteScytheCore.LAST_ATTACK_STRENGTH) >= 0.7f)) {
-            ScytheSounds.play(serverLevel, target.position(), ScytheSounds.SCYTHE_HIT,
-                    1.0f, 0.95f + serverLevel.random.nextFloat() * 0.1f);
-            if (this.scytheTier.hasOrbitalJudgment && SkillTargeting.canAffect(player, target)) {
-                OrbitalCrystalEntity.launchOne(serverLevel, player, target);
+            long now = serverLevel.getGameTime();
+            // Better Combat strikes every target of a swing in the same tick; one swing counts as one hit & one orbital
+            if (stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L) != now) {
+                ScytheSounds.play(serverLevel, target.position(), ScytheSounds.SCYTHE_HIT,
+                        1.0f, 0.95f + serverLevel.random.nextFloat() * 0.1f);
+                awardComboHits(stack, serverLevel, player, target, 1, false);
             }
-            awardComboHits(stack, serverLevel, player, target, 1, false);
+            if (this.scytheTier.hasOrbitalJudgment
+                    && target.isAlive()
+                    && player.getData(WhiteScytheCore.LAST_ORBITAL_TICK) != now
+                    && OrbitalCrystalEntity.launchOne(serverLevel, player, target)) {
+                player.setData(WhiteScytheCore.LAST_ORBITAL_TICK, now);
+            }
         }
         return result;
     }
@@ -169,11 +175,13 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
     /**
      * Awards combo hits from melee strikes (+1) or Perfect Parries (+1 / +3).
      * Automatically triggers crystal cube detachment & detonation whenever a 3-hit threshold is crossed.
+     *
+     * @return true if the Stage 5 Final Judgment finisher message was displayed
      */
-    public void awardComboHits(ItemStack stack, ServerLevel serverLevel, Player player,
-                               @Nullable LivingEntity target, int amount, boolean fromParry) {
+    public boolean awardComboHits(ItemStack stack, ServerLevel serverLevel, Player player,
+                                  @Nullable LivingEntity target, int amount, boolean fromParry) {
         if (amount <= 0) {
-            return;
+            return false;
         }
         long now = serverLevel.getGameTime();
         long lastTick = stack.getOrDefault(WhiteScytheCore.COMBO_LAST_TICK.get(), 0L);
@@ -200,6 +208,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
             reformCrystals(stack, serverLevel, player);
         }
 
+        int prevHits = hits;
         int prevStage = hits / 3;
         int maxHits = this.scytheTier.maxComboHits();
         hits = Math.min(maxHits, hits + amount);
@@ -228,6 +237,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                         if (this.scytheTier.hasOrbitalJudgment) {
                             OrbitalCrystalEntity.summon(serverLevel, player);
                         }
+                        return true;
                     } else {
                         player.displayClientMessage(
                                 Component.translatable("message.white_scythe.combo_stage",
@@ -245,8 +255,11 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                     }
                 }
             } else {
-                // Parried a non-entity or filtered source: hold combo at (stage*3 - 1) so next melee strike detonates immediately
-                stack.set(WhiteScytheCore.COMBO_HITS.get(), Math.max(1, stage * 3 - 1));
+                // Parried a non-entity or filtered source: hold just below threshold if possible,
+                // or still advance charge when already sitting at threshold - 1 so bonus hits are never wasted
+                int hold = Math.max(1, stage * 3 - 1);
+                int nextHits = (prevHits < hold) ? hold : Math.min(maxHits - 1, hits);
+                stack.set(WhiteScytheCore.COMBO_HITS.get(), nextHits);
             }
         } else {
             stack.set(WhiteScytheCore.COMBO_HITS.get(), hits);
@@ -256,6 +269,7 @@ public class WhiteScytheItem extends SwordItem implements GeoItem {
                 ScytheSounds.play(serverLevel, target.position(), ScytheSounds.JUDGMENT_MARK, 0.7f, chargePitch);
             }
         }
+        return false;
     }
 
     private double getStageDamage(int stage) {

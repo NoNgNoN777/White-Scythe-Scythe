@@ -109,17 +109,20 @@ public class OrbitalCrystalEntity extends Entity {
         return !orbiting(player).isEmpty();
     }
 
-    /** Sends the crystal nearest to the target after it. Does nothing when none is left or target is protected. */
-    public static void launchOne(ServerLevel level, Player owner, LivingEntity target) {
+    /** Sends the crystal nearest to the target after it. Returns true if a crystal launched. */
+    public static boolean launchOne(ServerLevel level, Player owner, LivingEntity target) {
         if (!SkillTargeting.canAffect(owner, target)) {
-            return;
+            return false;
         }
-        orbiting(owner).stream()
+        OrbitalCrystalEntity chosen = orbiting(owner).stream()
                 .min(Comparator.comparingDouble(crystal -> crystal.distanceToSqr(target)))
-                .ifPresent(crystal -> {
-                    crystal.entityData.set(DATA_TARGET, target.getId());
-                    ScytheSounds.play(level, crystal.position(), ScytheSounds.CRYSTAL_LAUNCH, 0.8f, 1.45f);
-                });
+                .orElse(null);
+        if (chosen == null) {
+            return false;
+        }
+        chosen.entityData.set(DATA_TARGET, target.getId());
+        ScytheSounds.play(level, chosen.position(), ScytheSounds.CRYSTAL_LAUNCH, 0.8f, 1.45f);
+        return true;
     }
 
     // ------------------------------------------------------------------

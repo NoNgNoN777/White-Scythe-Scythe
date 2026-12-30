@@ -70,7 +70,8 @@ public final class WhiteScytheClientEvents {
                 for (AbstractClientPlayer player : mc.level.players()) {
                     boolean holdingScythe = player.getMainHandItem().getItem() instanceof WhiteScytheItem;
                     long activeUntil = ScytheCooldowns.of(player).parryActiveUntil();
-                    boolean parrying = holdingScythe && activeUntil > 0L && now <= activeUntil;
+                    // Allow small gameTime drift on SMP; server clears parryActiveUntil to 0 immediately when window ends
+                    boolean parrying = holdingScythe && activeUntil > 0L && now <= activeUntil + 20L;
                     ParryPlayerAnimator.update(player, parrying);
                 }
             }

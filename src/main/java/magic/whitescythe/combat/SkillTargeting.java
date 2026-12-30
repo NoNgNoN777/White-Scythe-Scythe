@@ -3,6 +3,8 @@ package magic.whitescythe.combat;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.allay.Allay;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -18,14 +20,25 @@ public final class SkillTargeting {
     private SkillTargeting() {}
 
     /**
-     * Skills never touch the wielder, allies, villagers, armor stands, owned pets, or players the wielder may not fight (PvP off).
-     * A plain swing is not affected by this.
+     * Skills never touch the wielder, allies, villagers, calm iron golems, allays, armor stands, owned pets,
+     * or players the wielder may not fight (PvP off). A plain swing still deals normal melee damage.
      */
     public static boolean canAffect(Player owner, LivingEntity target) {
-        if (target == owner || !target.isAlive() || target.isSpectator() || target.isAlliedTo(owner)) {
+        return target.isAlive() && isValidCombatTarget(owner, target);
+    }
+
+    /**
+     * Same protection rules as {@link #canAffect(Player, LivingEntity)} without requiring the target to still be alive,
+     * so killing blows on real enemies still advance combo and detonate crystals while Armor Stands / villagers do not.
+     */
+    public static boolean isValidCombatTarget(Player owner, LivingEntity target) {
+        if (target == owner || target.isSpectator() || target.isAlliedTo(owner)) {
             return false;
         }
-        if (target instanceof AbstractVillager || target instanceof ArmorStand) {
+        if (target instanceof AbstractVillager || target instanceof ArmorStand || target instanceof Allay) {
+            return false;
+        }
+        if (target instanceof IronGolem golem && golem.getTarget() != owner) {
             return false;
         }
         if (target instanceof OwnableEntity pet && pet.getOwnerUUID() != null) {

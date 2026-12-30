@@ -66,6 +66,10 @@ public final class WhiteScytheCore {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_PARRY_TICK =
             ATTACHMENTS.register("last_parry_tick", () -> AttachmentType.builder(() -> -1L).build());
 
+    // Tick when an Orbital Judgment crystal was last launched, so one Better Combat swing fires at most one crystal
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_ORBITAL_TICK =
+            ATTACHMENTS.register("last_orbital_tick", () -> AttachmentType.builder(() -> -1L).build());
+
     // Attack strength scale captured right before vanilla resets it in Player.attack (used without Better Combat)
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> LAST_ATTACK_STRENGTH =
             ATTACHMENTS.register("last_attack_strength", () -> AttachmentType.builder(() -> 1.0f).build());

@@ -95,7 +95,7 @@ public class JudgmentDomainEntity extends Entity {
         double baseAttack = owner.getAttributeValue(Attributes.ATTACK_DAMAGE);
         if (!castStack.isEmpty() && owner.getMainHandItem() != castStack
                 && castStack.getItem() instanceof magic.whitescythe.item.WhiteScytheItem scythe) {
-            baseAttack = scythe.getScytheTier().attackDamage;
+            baseAttack = Math.max(baseAttack, scythe.getScytheTier().attackDamage);
         }
         domain.castAttackDamage = (float) Math.max(1.0, baseAttack);
         domain.entityData.set(DATA_RADIUS, radius);
@@ -123,7 +123,7 @@ public class JudgmentDomainEntity extends Entity {
         double dy = target.getY() - this.getY();
         return !this.ended && dx * dx + dz * dz <= getRadius() * getRadius() && dy >= -DEPTH && dy <= HEIGHT
                 && SkillTargeting.canAffect(owner, target)
-                && SkillTargeting.canReach(this.level(), this.position().add(0.0, 1.5, 0.0), target);
+                && SkillTargeting.canReach(this.level(), this.position().add(0.0, 0.9, 0.0), target);
     }
 
     @Nullable
@@ -138,31 +138,29 @@ public class JudgmentDomainEntity extends Entity {
             tickClient();
             return;
         }
-        if (level.getGameTime() >= getEndAt()) {
+        Player owner = getOwner();
+        boolean expiring = level.getGameTime() >= getEndAt();
+        if (!this.ended && owner != null && owner.isAlive() && !owner.isSpectator() && this.tickCount % 10 == 0) {
+            boolean erode = this.tickCount % 20 == 0;
+            double r = getRadius();
+            AABB area = new AABB(this.position(), this.position()).inflate(r, 0.0, r).expandTowards(0.0, HEIGHT, 0.0)
+                    .expandTowards(0.0, -DEPTH, 0.0);
+            for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, e -> affects(owner, e))) {
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), owner);
+                if (erode) {
+                    erode(level, owner, target);
+                }
+            }
+        }
+        if (expiring) {
             this.discard();
             return;
         }
         if (this.ended) {
             return;
         }
-        Player owner = getOwner();
-        if (owner == null || !owner.isAlive()) {
+        if (owner == null || !owner.isAlive() || owner.isSpectator()) {
             end();
-            return;
-        }
-
-        boolean erode = this.tickCount % 20 == 0;
-        if (this.tickCount % 10 != 1 && !erode) {
-            return;
-        }
-        double r = getRadius();
-        AABB area = new AABB(this.position(), this.position()).inflate(r, 0.0, r).expandTowards(0.0, HEIGHT, 0.0)
-                .expandTowards(0.0, -DEPTH, 0.0);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, e -> affects(owner, e))) {
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), owner);
-            if (erode) {
-                erode(level, owner, target);
-            }
         }
     }
 

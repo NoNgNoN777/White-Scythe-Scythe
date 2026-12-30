@@ -66,8 +66,13 @@ public final class ParryHandler {
         long cdUntil = cooldowns.parryUntil();
         long activeUntil = cooldowns.parryActiveUntil();
 
-        if (now < activeUntil) {
-            return; // Already in parry window
+        if (activeUntil > 0L) {
+            if (now < activeUntil) {
+                return; // Already in parry window
+            }
+            // Window expired before PlayerTickEvent.Post ran: apply whiff cooldown immediately to prevent infinite parry
+            cooldowns = endParry(player, cooldowns, now, WhiteScytheConfig.PARRY_WHIFF_COOLDOWN_SECONDS.get());
+            cdUntil = cooldowns.parryUntil();
         }
         if (!player.getAbilities().instabuild && now < cdUntil) {
             double secs = Math.max(0.1, (cdUntil - now) / 20.0);
@@ -110,7 +115,7 @@ public final class ParryHandler {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         ScytheCooldowns cooldowns = ScytheCooldowns.of(player);
-        if (cooldowns.parryActiveUntil() == 0L || now > cooldowns.parryActiveUntil()) {
+        if (cooldowns.parryActiveUntil() == 0L || now >= cooldowns.parryActiveUntil()) {
             return;
         }
 
@@ -145,7 +150,7 @@ public final class ParryHandler {
                 ? 1
                 : WhiteScytheConfig.PARRY_COMBO_BONUS_HITS.get();
 
-        scythe.awardComboHits(stack, level, player, attacker, bonusHits, true);
+        boolean showedFinisher = scythe.awardComboHits(stack, level, player, attacker, bonusHits, true);
 
         // Awakened and Transcendent: Counter Shockwave pushes back nearby enemies
         if (tier.parryCounterWave) {
@@ -175,10 +180,12 @@ public final class ParryHandler {
             }
         }
 
-        player.displayClientMessage(
-                Component.translatable("message.white_scythe.parry_success", bonusHits)
-                        .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
-                true);
+        if (!showedFinisher) {
+            player.displayClientMessage(
+                    Component.translatable("message.white_scythe.parry_success", bonusHits)
+                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+                    true);
+        }
     }
 
     /** The game pushes the victim after the damage event, so the parried hit's knockback is stopped here. */
@@ -208,13 +215,16 @@ public final class ParryHandler {
         if (cooldowns != raw) {
             cooldowns.saveTo(player);
         }
-        if (cooldowns.parryActiveUntil() > 0L && now > cooldowns.parryActiveUntil()) {
+        if (cooldowns.parryActiveUntil() > 0L && now >= cooldowns.parryActiveUntil()) {
             endParry(player, cooldowns, now, WhiteScytheConfig.PARRY_WHIFF_COOLDOWN_SECONDS.get());
         }
     }
 
-    private static void endParry(ServerPlayer player, ScytheCooldowns cooldowns, long now, int seconds) {
-        cooldowns.withParry(player.getAbilities().instabuild ? 0L : now + seconds * 20L, 0L).saveTo(player);
+    private static ScytheCooldowns endParry(ServerPlayer player, ScytheCooldowns cooldowns, long now, int seconds) {
+        ScytheCooldowns updated = cooldowns.withParry(
+                player.getAbilities().instabuild ? 0L : now + seconds * 20L, 0L);
+        updated.saveTo(player);
+        return updated;
     }
 
     private static boolean parriedThisTick(ServerPlayer player) {
