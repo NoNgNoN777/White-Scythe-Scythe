@@ -82,7 +82,7 @@ public final class WhiteScytheConfig {
                 .defineInRange("damage", 10.0, 0.0, 500.0);
         CRESCENT_SLASH_RANGE = builder
                 .comment("Maximum travel distance (in blocks) of White Crescent Slash.")
-                .defineInRange("range", 14.0, 2.0, 48.0);
+                .defineInRange("range", 5.0, 2.0, 48.0);
         CRESCENT_SLASH_COOLDOWN_SECONDS = builder
                 .comment("Cooldown (in seconds) of White Crescent Slash.")
                 .defineInRange("cooldownSeconds", 5, 0, 120);
@@ -124,7 +124,7 @@ public final class WhiteScytheConfig {
         builder.push("judgment_domain");
         DOMAIN_RADIUS = builder
                 .comment("Transcendent scythe: radius (in blocks) of the Judgment Domain planted by Shift + Right-Click.")
-                .defineInRange("radius", 7.0, 2.0, 24.0);
+                .defineInRange("radius", 10.0, 2.0, 24.0);
         DOMAIN_DURATION_SECONDS = builder
                 .comment("Seconds the Judgment Domain stays.")
                 .defineInRange("durationSeconds", 15, 1, 120);
@@ -141,8 +141,8 @@ public final class WhiteScytheConfig {
 
         builder.push("parry");
         PARRY_WINDOW_TICKS = builder
-                .comment("Active parry window in ticks (20 ticks = 1 second). Default: 8 ticks (0.4s).")
-                .defineInRange("windowTicks", 8, 3, 20);
+                .comment("Active parry window in ticks (20 ticks = 1 second). Default: 20 ticks (1.0s).")
+                .defineInRange("windowTicks", 20, 3, 40);
         PARRY_SUCCESS_COOLDOWN_SECONDS = builder
                 .comment("Cooldown (in seconds) after landing a Perfect Parry.")
                 .defineInRange("successCooldownSeconds", 3, 0, 60);

@@ -13,6 +13,7 @@ import magic.whitescythe.entity.JudgmentDomainEntity;
 import magic.whitescythe.entity.OrbitalCrystalEntity;
 import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
+import magic.whitescythe.network.DomainStrikePayload;
 import magic.whitescythe.network.ParryRequestPayload;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -198,11 +199,16 @@ public final class WhiteScytheCore {
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToServer(
                 ParryRequestPayload.TYPE,
                 ParryRequestPayload.STREAM_CODEC,
                 ParryRequestPayload::handleServer
+        );
+        registrar.playToClient(
+                DomainStrikePayload.TYPE,
+                DomainStrikePayload.STREAM_CODEC,
+                DomainStrikePayload::handleClient
         );
     }
 

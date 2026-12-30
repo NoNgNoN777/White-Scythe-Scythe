@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
  * 1. DORMANT (Starter): 7.0 DMG, 800 durability, Passive Stages 1-2, Parry 60% DR (+1 hit)
  * 2. AWAKENED (Mid-Game): 9.5 DMG, 1800 durability, the full skill kit: Passive Stages 1-5 with Overcharge and Pillars,
  *    Crescent Slash, Air-Forged Judgment + Recall Burst, Parry 100% (+3 hits counter) with Counter Shockwave
- * 3. TRANSCENDENT (Endgame): 12.0 DMG, 3000 durability, the Awakened kit + Orbital Judgment + Judgment Domain
+ * 3. TRANSCENDENT (Endgame): 15.0 DMG, 1.5 ATK SPD, 3000 durability, the Awakened kit + Orbital Judgment + Judgment Domain
  */
 public enum ScytheTier {
     DORMANT(
@@ -30,7 +30,7 @@ public enum ScytheTier {
             false, false
     ),
     TRANSCENDENT(
-            3, 12.0, 1.2, 3000, 18, Rarity.EPIC, "white_scythe_transcendent",
+            3, 15.0, 1.5, 3000, 18, Rarity.EPIC, "white_scythe_transcendent",
             5, true, true, true,
             1.00f, true,
             true, true
