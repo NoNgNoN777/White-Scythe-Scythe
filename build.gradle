@@ -26,10 +26,18 @@ repositories {
             includeGroup('software.bernie.geckolib')
         }
     }
+    maven {
+        name = 'KosmX'
+        url = 'https://maven.kosmx.dev/'
+        content {
+            includeGroup('dev.kosmx.player-anim')
+        }
+    }
 }
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    compileOnly "dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}"
 }
 
 neoForge {

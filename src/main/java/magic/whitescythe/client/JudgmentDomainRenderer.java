@@ -9,6 +9,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Draws the Judgment Domain: a border of light that hugs the floor, a slowly turning dashed ring inside it, and
@@ -20,9 +24,10 @@ public class JudgmentDomainRenderer extends EntityRenderer<JudgmentDomainEntity>
     private static final float LIFT = 0.03f;
     private static final int[] WHITE = {240, 252, 255};
     private static final int[] CYAN = {128, 224, 255};
-    private static final int SHARDS = 14;
+    private static final int SHARDS = JudgmentDomainEntity.SHARDS;
     private static final int DASHES = 12;
     private static final int DASH_PARTS = 4;
+    private static final Vector3f UP = new Vector3f(0.0f, 1.0f, 0.0f);
 
     public JudgmentDomainRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -41,7 +46,7 @@ public class JudgmentDomainRenderer extends EntityRenderer<JudgmentDomainEntity>
 
         border(entity, vc, poseStack.last(), age, radius, fade);
         dashes(entity, vc, poseStack.last(), age, radius * JudgmentDomainEntity.RINGS[1], fade);
-        shards(entity, vc, poseStack, age, radius * JudgmentDomainEntity.RINGS[2], fade);
+        shards(entity, vc, poseStack, age, partialTick, radius * JudgmentDomainEntity.RINGS[2], fade);
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
@@ -77,27 +82,64 @@ public class JudgmentDomainRenderer extends EntityRenderer<JudgmentDomainEntity>
     }
 
     private static void shards(JudgmentDomainEntity entity, VertexConsumer vc, PoseStack poseStack,
-                               float age, float radius, float fade) {
+                               float age, float partialTick, float radius, float fade) {
         for (int i = 0; i < SHARDS; i++) {
-            // Uneven spacing, height and size, so the shards drift like debris rather than turn like a machine
-            float uneven = (float) Math.sin(i * 12.9898f) * 0.5f;
-            float angle = TAU * (i + uneven * 0.55f) / SHARDS + age * 0.011f + (float) Math.sin(age * 0.013f + i * 1.7f) * 0.07f;
-            float y = entity.groundAt(2, angle);
-            float grow = fade * clamp((age - 8.0f - i) / 10.0f);
-            if (Float.isNaN(y) || grow <= 0.01f) {
-                continue;
+            float uneven = JudgmentDomainEntity.shardUneven(i);
+            float baseScale = 0.85f + uneven * 0.5f;
+            JudgmentDomainEntity.ShardStrike strike = entity.getShardStrike(i);
+            if (strike != null) {
+                float elapsed = age - strike.startTick;
+                if (elapsed < JudgmentDomainEntity.SHARD_FLIGHT_TICKS) {
+                    Entity target = entity.level().getEntity(strike.targetId);
+                    Vec3 goalLocal = (target != null && target.isAlive())
+                            ? target.getPosition(partialTick).add(0.0, target.getBbHeight() * 0.55, 0.0).subtract(entity.position())
+                            : strike.lastGoalLocal;
+                    Vec3 pos = strike.posAt(elapsed, goalLocal);
+                    Vec3 dir = strike.posAt(elapsed + 0.15f, goalLocal).subtract(strike.posAt(elapsed - 0.15f, goalLocal));
+                    float scale = fade * baseScale * 1.15f;
+                    if (scale <= 0.01f) {
+                        continue;
+                    }
+                    poseStack.pushPose();
+                    poseStack.translate(pos.x, pos.y, pos.z);
+                    if (dir.lengthSqr() > 1.0e-6) {
+                        poseStack.mulPose(new Quaternionf().rotationTo(UP, dir.normalize().toVector3f()));
+                    }
+                    poseStack.mulPose(Axis.YP.rotationDegrees(age * 16.0f + i * 53.0f));
+                    poseStack.scale(scale, scale * 1.15f, scale);
+                    CrystalShapes.shard(vc, poseStack.last(), 0.1f, 0.3f, 0.19f, 245);
+                    poseStack.popPose();
+                    continue;
+                }
+                if (elapsed < JudgmentDomainEntity.SHARD_TOTAL_TICKS) {
+                    float u = clamp((elapsed - JudgmentDomainEntity.SHARD_REFORM_START)
+                            / (float) (JudgmentDomainEntity.SHARD_TOTAL_TICKS - JudgmentDomainEntity.SHARD_REFORM_START));
+                    float reform = u * (2.0f - u);
+                    drawOrbitShard(entity, vc, poseStack, i, uneven, age, radius, fade * reform * baseScale);
+                    continue;
+                }
             }
-            float r = radius + uneven * 0.7f;
-            float scale = grow * (0.85f + uneven * 0.5f);
-            poseStack.pushPose();
-            poseStack.translate(Math.cos(angle) * r,
-                    y + 0.55f + uneven * 0.3f + (float) Math.sin(age * 0.055f + i * 2.1f) * 0.12f, Math.sin(angle) * r);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(uneven * 28.0f));
-            poseStack.mulPose(Axis.YP.rotationDegrees(age * (1.0f + uneven * 0.8f) + i * 53.0f));
-            poseStack.scale(scale, scale, scale);
-            CrystalShapes.shard(vc, poseStack.last(), 0.1f, 0.3f, 0.19f, 225);
-            poseStack.popPose();
+            float grow = fade * JudgmentDomainEntity.shardGrow(i, age);
+            drawOrbitShard(entity, vc, poseStack, i, uneven, age, radius, grow * baseScale);
         }
+    }
+
+    private static void drawOrbitShard(JudgmentDomainEntity entity, VertexConsumer vc, PoseStack poseStack,
+                                       int i, float uneven, float age, float radius, float scale) {
+        if (scale <= 0.01f) {
+            return;
+        }
+        // Uneven spacing, height and size, so the shards drift like debris rather than turn like a machine
+        float angle = JudgmentDomainEntity.shardAngle(i, age);
+        float y = entity.shardBaseY(angle);
+        float r = JudgmentDomainEntity.shardRadius(i, radius);
+        poseStack.pushPose();
+        poseStack.translate(Math.cos(angle) * r, y + JudgmentDomainEntity.shardHoverY(i, age), Math.sin(angle) * r);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(uneven * 28.0f));
+        poseStack.mulPose(Axis.YP.rotationDegrees(age * (1.0f + uneven * 0.8f) + i * 53.0f));
+        poseStack.scale(scale, scale, scale);
+        CrystalShapes.shard(vc, poseStack.last(), 0.1f, 0.3f, 0.19f, 225);
+        poseStack.popPose();
     }
 
     private static float clamp(float v) {

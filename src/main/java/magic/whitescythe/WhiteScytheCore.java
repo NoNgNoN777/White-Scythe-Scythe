@@ -13,6 +13,7 @@ import magic.whitescythe.entity.JudgmentDomainEntity;
 import magic.whitescythe.entity.OrbitalCrystalEntity;
 import magic.whitescythe.item.ScytheTier;
 import magic.whitescythe.item.WhiteScytheItem;
+import magic.whitescythe.network.DomainStrikePayload;
 import magic.whitescythe.network.ParryRequestPayload;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -55,16 +56,24 @@ public final class WhiteScytheCore {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MOD_ID);
 
-    // Skill cooldowns live on the player and are sent to that player only
+    // Skill cooldowns live on the player and sync to tracking players so Co-op / SMP players see Parry stances
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ScytheCooldowns>> COOLDOWNS =
             ATTACHMENTS.register("cooldowns", () -> AttachmentType.builder(() -> ScytheCooldowns.NONE)
                     .serialize(ScytheCooldowns.CODEC)
-                    .sync((holder, to) -> holder == to, ScytheCooldowns.STREAM_CODEC)
+                    .sync(ScytheCooldowns.STREAM_CODEC)
                     .build());
 
     // Tick of the player's last successful parry, used to stop the knockback of that same hit
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_PARRY_TICK =
             ATTACHMENTS.register("last_parry_tick", () -> AttachmentType.builder(() -> -1L).build());
+
+    // Tick when an Orbital Judgment crystal was last launched, so one Better Combat swing fires at most one crystal
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> LAST_ORBITAL_TICK =
+            ATTACHMENTS.register("last_orbital_tick", () -> AttachmentType.builder(() -> -1L).build());
+
+    // Attack strength scale captured right before vanilla resets it in Player.attack (used without Better Combat)
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> LAST_ATTACK_STRENGTH =
+            ATTACHMENTS.register("last_attack_strength", () -> AttachmentType.builder(() -> 1.0f).build());
 
     // Data components synced to client for GeckoLib cube visibility + HUD overlay
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> COMBO_HITS =
@@ -123,7 +132,7 @@ public final class WhiteScytheCore {
             ENTITY_TYPES.register("judgment_cube", () ->
                     EntityType.Builder.<JudgmentCubeEntity>of(JudgmentCubeEntity::new, MobCategory.MISC)
                             .sized(0.6f, 0.6f)
-                            .clientTrackingRange(64)
+                            .clientTrackingRange(8)
                             .updateInterval(1)
                             .noSummon()
                             .fireImmune()
@@ -133,7 +142,7 @@ public final class WhiteScytheCore {
             ENTITY_TYPES.register("crystal_pillar", () ->
                     EntityType.Builder.<CrystalPillarEntity>of(CrystalPillarEntity::new, MobCategory.MISC)
                             .sized(0.5f, 2.2f)
-                            .clientTrackingRange(64)
+                            .clientTrackingRange(8)
                             .updateInterval(2)
                             .noSummon()
                             .noSave()
@@ -190,11 +199,16 @@ public final class WhiteScytheCore {
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToServer(
                 ParryRequestPayload.TYPE,
                 ParryRequestPayload.STREAM_CODEC,
                 ParryRequestPayload::handleServer
+        );
+        registrar.playToClient(
+                DomainStrikePayload.TYPE,
+                DomainStrikePayload.STREAM_CODEC,
+                DomainStrikePayload::handleClient
         );
     }
 

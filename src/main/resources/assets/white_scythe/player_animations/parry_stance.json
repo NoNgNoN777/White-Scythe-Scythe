@@ -1,0 +1,90 @@
+{
+  "version": 3,
+  "name": "parry_stance",
+  "author": "WhiteScythe",
+  "description": "Two-handed cross-body scythe guard stance for third-person Parry (F5)",
+  "emote": {
+    "isLoop": "true",
+    "returnTick": 2,
+    "beginTick": 0,
+    "endTick": 18,
+    "stopTick": 20,
+    "degrees": true,
+    "moves": [
+      {
+        "tick": 2,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "torso": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "pitch": 5.0,
+          "yaw": -12.0,
+          "roll": 0.0
+        },
+        "rightArm": {
+          "x": -5.0,
+          "y": 2.5,
+          "z": 0.6,
+          "pitch": -76.0,
+          "yaw": -28.0,
+          "roll": -10.0
+        },
+        "leftArm": {
+          "x": 4.7,
+          "y": 2.5,
+          "z": 0.0,
+          "pitch": -68.0,
+          "yaw": 48.0,
+          "roll": 12.0
+        },
+        "rightItem": {
+          "x": -0.5,
+          "y": 0.2,
+          "z": 0.7,
+          "pitch": 26.0,
+          "yaw": 22.0,
+          "roll": 34.0
+        }
+      },
+      {
+        "tick": 18,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "pitch": 6.0,
+          "yaw": -12.0,
+          "roll": 0.0
+        },
+        "rightArm": {
+          "x": -5.0,
+          "y": 2.5,
+          "z": 0.6,
+          "pitch": -78.0,
+          "yaw": -28.0,
+          "roll": -10.0
+        },
+        "leftArm": {
+          "x": 4.7,
+          "y": 2.5,
+          "z": 0.0,
+          "pitch": -70.0,
+          "yaw": 48.0,
+          "roll": 12.0
+        },
+        "rightItem": {
+          "x": -0.5,
+          "y": 0.2,
+          "z": 0.7,
+          "pitch": 26.0,
+          "yaw": 22.0,
+          "roll": 34.0
+        }
+      }
+    ]
+  }
+}

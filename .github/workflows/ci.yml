@@ -1,0 +1,59 @@
+name: Mod Build & Audit CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: white-scythe-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build-and-audit:
+    name: Build NeoForge 1.21.1 JAR & Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4.3.1
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build NeoForge 1.21.1 mod JAR (21.1.268)
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: Audit built mod JAR (JSON, EN/TH parity, PlayerAnimator isolation, client leaks)
+        run: python3 tools/verify_mod_jar.py
+
+      - name: Verify compilation against minimum supported NeoForge (21.1.249)
+        run: ./gradlew compileJava -Pneo_version=21.1.249 --no-daemon --stacktrace
+
+      - name: Upload built mod JAR artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: white-scythe-core-neoforge-1.21.1
+          path: |
+            build/libs/white-scythe-core-*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-javadoc.jar
+          if-no-files-found: error
+          retention-days: 14

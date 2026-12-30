@@ -78,25 +78,51 @@ public class OrbitalCrystalEntity extends Entity {
         ScytheSounds.play(level, owner.position(), ScytheSounds.CRYSTAL_REFORM, 1.0f, 1.25f);
     }
 
-    /** Crystals circling this player right now, on either side. Crystals already on their way do not count. */
+    /**
+     * Crystals circling this player right now, on either side. Crystals already on their way do not count.
+     * On the server we scan the whole level so teleports/dashes never drop resonance; on the client we use a wide box.
+     */
     public static List<OrbitalCrystalEntity> orbiting(Player owner) {
-        return owner.level().getEntitiesOfClass(OrbitalCrystalEntity.class, owner.getBoundingBox().inflate(4.0),
+        if (owner.level() instanceof ServerLevel serverLevel) {
+            return List.copyOf(serverLevel.getEntities(WhiteScytheCore.ORBITAL_CRYSTAL.get(),
+                    crystal -> crystal.isAlive() && !crystal.isLaunched()
+                            && crystal.entityData.get(DATA_OWNER) == owner.getId()));
+        }
+        return owner.level().getEntitiesOfClass(OrbitalCrystalEntity.class, owner.getBoundingBox().inflate(16.0),
                 crystal -> crystal.isAlive() && !crystal.isLaunched()
                         && crystal.entityData.get(DATA_OWNER) == owner.getId());
+    }
+
+    /** Snaps any orbiting crystal that fell far behind (e.g. Ender Pearl, /tp, fast dash) back onto its owner. */
+    public static void snapIfFar(ServerLevel level, Player owner) {
+        double maxDistSq = 12.0 * 12.0;
+        for (OrbitalCrystalEntity crystal : orbiting(owner)) {
+            if (crystal.distanceToSqr(owner) > maxDistSq) {
+                crystal.anchor = owner.position();
+                crystal.followOwner(owner);
+                crystal.hasImpulse = true;
+            }
+        }
     }
 
     public static boolean hasResonance(Player player) {
         return !orbiting(player).isEmpty();
     }
 
-    /** Sends the crystal nearest to the target after it. Does nothing when none is left. */
-    public static void launchOne(ServerLevel level, Player owner, LivingEntity target) {
-        orbiting(owner).stream()
+    /** Sends the crystal nearest to the target after it. Returns true if a crystal launched. */
+    public static boolean launchOne(ServerLevel level, Player owner, LivingEntity target) {
+        if (!SkillTargeting.canAffect(owner, target)) {
+            return false;
+        }
+        OrbitalCrystalEntity chosen = orbiting(owner).stream()
                 .min(Comparator.comparingDouble(crystal -> crystal.distanceToSqr(target)))
-                .ifPresent(crystal -> {
-                    crystal.entityData.set(DATA_TARGET, target.getId());
-                    ScytheSounds.play(level, crystal.position(), ScytheSounds.CRYSTAL_LAUNCH, 0.8f, 1.45f);
-                });
+                .orElse(null);
+        if (chosen == null) {
+            return false;
+        }
+        chosen.entityData.set(DATA_TARGET, target.getId());
+        ScytheSounds.play(level, chosen.position(), ScytheSounds.CRYSTAL_LAUNCH, 0.8f, 1.45f);
+        return true;
     }
 
     // ------------------------------------------------------------------
@@ -183,7 +209,7 @@ public class OrbitalCrystalEntity extends Entity {
         level.sendParticles(CYAN_DUST, pos.x, pos.y, pos.z, 10, 0.25, 0.25, 0.25, 0.0);
         level.sendParticles(ParticleTypes.END_ROD, pos.x, pos.y, pos.z, 6, 0.1, 0.1, 0.1, 0.1);
         ScytheSounds.play(level, pos, ScytheSounds.crystalBurst(1), 0.8f, 1.35f);
-        if (owner != null && target instanceof LivingEntity living && living.isAlive()) {
+        if (owner != null && target instanceof LivingEntity living && SkillTargeting.canAffect(owner, living)) {
             SkillTargeting.hurtInFull(living, level.damageSources().indirectMagic(this, owner),
                     WhiteScytheConfig.ORBITAL_DAMAGE.get().floatValue());
         }

@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Minimalist HUD above the hotbar rendered only while holding any White Scythe.
@@ -38,7 +39,8 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
         }
 
         ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof WhiteScytheItem)) {
+        boolean isMainHand = stack.getItem() instanceof WhiteScytheItem;
+        if (!isMainHand) {
             stack = player.getOffhandItem();
             if (!(stack.getItem() instanceof WhiteScytheItem)) {
                 return;
@@ -74,7 +76,9 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
         long parryCdUntil = cooldowns.parryUntil();
 
         String parryText;
-        if (now <= parryActiveUntil && parryActiveUntil > 0) {
+        if (!isMainHand) {
+            parryText = "[" + parryKey + "] --";
+        } else if (now < parryActiveUntil && parryActiveUntil > 0) {
             parryText = "[" + parryKey + "] PARRY!";
         } else if (now < parryCdUntil) {
             parryText = "[" + parryKey + "] " + fmtSec(parryCdUntil - now);
@@ -132,7 +136,7 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
         gui.fill(left, top + boxH - 1, left + boxW, top + boxH, borderColor);
 
         int row1Color = overcharged ? 0xFF8BF5FF : 0xFFE8FAFF;
-        int row2Color = (now <= parryActiveUntil && parryActiveUntil > 0) ? 0xFFFFE57F : 0xFFB8DCEB;
+        int row2Color = (isMainHand && now < parryActiveUntil && parryActiveUntil > 0) ? 0xFFFFE57F : 0xFFB8DCEB;
 
         gui.drawString(font, row1, cx - w1 / 2, top + 3, row1Color, true);
         gui.drawString(font, row2, cx - w2 / 2, top + 13, row2Color, true);
@@ -143,6 +147,6 @@ public final class WhiteScytheHudOverlay implements LayeredDraw.Layer {
 
     private static String fmtSec(long ticksLeft) {
         double secs = Math.max(0.1, ticksLeft / 20.0);
-        return String.format("%.1fs", secs);
+        return String.format(Locale.ROOT, "%.1fs", secs);
     }
 }

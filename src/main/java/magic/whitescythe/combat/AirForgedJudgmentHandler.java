@@ -13,6 +13,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -35,7 +36,7 @@ public final class AirForgedJudgmentHandler {
 
     private AirForgedJudgmentHandler() {}
 
-    public static void cast(ServerLevel level, Player player, int recalledCubes, boolean plantDomain) {
+    public static void cast(ServerLevel level, Player player, int recalledCubes, boolean plantDomain, ItemStack castStack) {
         double baseDamage = WhiteScytheConfig.AIR_FORGED_JUDGMENT_DAMAGE.get();
         double recallBonusPct = WhiteScytheConfig.RECALL_BURST_BONUS_PER_CUBE.get();
         double damage = baseDamage * (1.0 + Math.max(0, recalledCubes) * recallBonusPct);
@@ -75,7 +76,7 @@ public final class AirForgedJudgmentHandler {
 
         // Glowing crystal pillars erupting around the perimeter (pure entity, zero block griefing)
         if (plantDomain) {
-            JudgmentDomainEntity.plant(level, player);
+            JudgmentDomainEntity.plant(level, player, castStack);
         } else {
             CrystalPillarEntity.spawnRing(level, origin, radius * 0.88, 8, 2.4f + recalledCubes * 0.15f);
         }

@@ -11,8 +11,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -35,6 +40,8 @@ public class CrystalPillarEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_DELAY =
             SynchedEntityData.defineId(CrystalPillarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PLANTED =
+            SynchedEntityData.defineId(CrystalPillarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_FLOATING =
             SynchedEntityData.defineId(CrystalPillarEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final DustParticleOptions WHITE_DUST =
@@ -68,19 +75,43 @@ public class CrystalPillarEntity extends Entity {
             double angle = (Math.PI * 2.0 * i) / count + (level.random.nextDouble() - 0.5) * 0.12;
             float height = 2.1f + level.random.nextFloat() * 1.3f;
             double lean = 2.0 + level.random.nextDouble() * 7.0;
-            pillars.add(spawn(level, center.x + Math.cos(angle) * radius, center.y, center.z + Math.sin(angle) * radius,
-                    angle, height, lean, i * 2 + level.random.nextInt(2), ticks, true));
+            CrystalPillarEntity pillar = spawn(level, center.x + Math.cos(angle) * radius, center.y,
+                    center.z + Math.sin(angle) * radius, angle, height, lean,
+                    i * 2 + level.random.nextInt(2), ticks, true);
+            if (pillar != null) {
+                pillars.add(pillar);
+            }
         }
         return pillars;
     }
 
+    @Nullable
     private static CrystalPillarEntity spawn(ServerLevel level, double x, double y, double z, double angle, float height,
                                              double lean, int delay, int ticks, boolean planted) {
         CrystalPillarEntity pillar = new CrystalPillarEntity(WhiteScytheCore.CRYSTAL_PILLAR.get(), level);
         pillar.setPos(x, y, z);
         double floor = Ground.heightAt(level, pillar, x, y, z, 3.0);
+        boolean floating = false;
         if (!Double.isNaN(floor)) {
             pillar.setPos(x, floor, z);
+        } else {
+            BlockHitResult insideCheck = level.clip(new ClipContext(
+                    new Vec3(x, y + 0.1, z), new Vec3(x, y - 3.0, z),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pillar));
+            if (insideCheck.getType() == HitResult.Type.MISS) {
+                // Open air (> 3 blocks drop): float intentionally with a pointed underside and support ring
+                floating = true;
+            } else if (insideCheck.isInside()) {
+                // Inside a cliff/wall taller than 2.6 blocks: snap onto its top up to 4.2 blocks, else skip
+                BlockHitResult topCheck = level.clip(new ClipContext(
+                        new Vec3(x, y + 4.2, z), new Vec3(x, y + 0.1, z),
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pillar));
+                if (topCheck.getType() == HitResult.Type.BLOCK && !topCheck.isInside()) {
+                    pillar.setPos(x, topCheck.getLocation().y, z);
+                } else {
+                    return null;
+                }
+            }
         }
         pillar.setYRot((float) (Math.toDegrees(angle) + 90.0));
         pillar.entityData.set(DATA_HEIGHT, height);
@@ -88,6 +119,7 @@ public class CrystalPillarEntity extends Entity {
         pillar.entityData.set(DATA_TILT_Z, (float) (-Math.cos(angle) * lean));
         pillar.entityData.set(DATA_DELAY, delay);
         pillar.entityData.set(DATA_PLANTED, planted);
+        pillar.entityData.set(DATA_FLOATING, floating);
         pillar.entityData.set(DATA_END_AT, level.getGameTime() + ticks);
         level.addFreshEntity(pillar);
         return pillar;
@@ -106,6 +138,7 @@ public class CrystalPillarEntity extends Entity {
         builder.define(DATA_END_AT, 0L);
         builder.define(DATA_DELAY, 0);
         builder.define(DATA_PLANTED, false);
+        builder.define(DATA_FLOATING, false);
     }
 
     public float getPillarHeight() {
@@ -134,18 +167,49 @@ public class CrystalPillarEntity extends Entity {
         return this.entityData.get(DATA_PLANTED);
     }
 
+    /** True when spawned over open air (> 3 blocks drop), rendered with a lower tip, hover ring and upward particles. */
+    public boolean isFloating() {
+        return this.entityData.get(DATA_FLOATING);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(0.55, 0.0, 0.55)
+                .expandTowards(0.0, getPillarHeight() + 0.6, 0.0)
+                .expandTowards(0.0, isFloating() ? -1.1 : -0.25, 0.0);
+    }
+
     @Override
     public void tick() {
         super.tick();
 
         if (this.level().isClientSide) {
-            if (this.tickCount > getDelay() && this.random.nextInt(isPlanted() ? 14 : 5) == 0) {
-                double h = getPillarHeight() * this.level().random.nextDouble();
-                this.level().addParticle(ParticleTypes.END_ROD,
-                        this.getX() + (this.level().random.nextDouble() - 0.5) * 0.35,
-                        this.getY() + h,
-                        this.getZ() + (this.level().random.nextDouble() - 0.5) * 0.35,
-                        0.0, 0.03, 0.0);
+            if (this.tickCount > getDelay()) {
+                if (this.random.nextInt(isPlanted() ? 14 : 5) == 0) {
+                    double h = getPillarHeight() * this.level().random.nextDouble();
+                    this.level().addParticle(ParticleTypes.END_ROD,
+                            this.getX() + (this.level().random.nextDouble() - 0.5) * 0.35,
+                            this.getY() + h,
+                            this.getZ() + (this.level().random.nextDouble() - 0.5) * 0.35,
+                            0.0, 0.03, 0.0);
+                }
+                if (isFloating() && this.level().getGameTime() < getEndAt() - 8
+                        && this.random.nextInt(isPlanted() ? 5 : 3) == 0) {
+                    double a = this.random.nextDouble() * Math.PI * 2.0;
+                    double r = 0.15 + this.random.nextDouble() * 0.3;
+                    this.level().addParticle(CYAN_DUST,
+                            this.getX() + Math.cos(a) * r,
+                            this.getY() - 0.52 + this.random.nextDouble() * 0.25,
+                            this.getZ() + Math.sin(a) * r,
+                            0.0, 0.04, 0.0);
+                    if (this.random.nextInt(2) == 0) {
+                        this.level().addParticle(ParticleTypes.END_ROD,
+                                this.getX() + (this.random.nextDouble() - 0.5) * 0.25,
+                                this.getY() - 0.62,
+                                this.getZ() + (this.random.nextDouble() - 0.5) * 0.25,
+                                0.0, 0.05, 0.0);
+                    }
+                }
             }
             return;
         }
